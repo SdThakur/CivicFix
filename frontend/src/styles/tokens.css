@@ -201,11 +201,12 @@
      ------------------------------------------------------------------------ */
   --mesh-red-top: radial-gradient(circle at 70% 30%, rgba(224, 58, 62, 0.22) 0%, rgba(255, 107, 85, 0.15) 38%, rgba(224, 58, 62, 0) 70%);
   --mesh-gold-top: radial-gradient(circle at 50% 50%, rgba(255, 199, 44, 0.26) 0%, rgba(255, 180, 20, 0.12) 42%, rgba(255, 199, 44, 0) 70%);
-  --mesh-bottom-ambient: radial-gradient(circle at 40% 60%, rgba(224, 58, 62, 0.08) 0%, rgba(255, 199, 44, 0.08) 40%, transparent 70%);
+  /* Chesapeake sunrise: gold core, red warmth at the edge, Bay haze bottom-left */
+  --mesh-bottom-ambient: radial-gradient(circle at 40% 60%, rgba(31, 78, 121, 0.14) 0%, rgba(110, 149, 188, 0.08) 42%, transparent 70%);
   --mesh-drift-duration: 65s;
 
-  /* Subtle Quartered Maryland Flag Heritage Motif (Faint watermark on left flank) */
-  --md-motif-opacity: 0.055;
+  /* Maryland flag heraldry watermark (top-left canton). Keep <= 0.06 behind text. */
+  --md-motif-opacity: 0.05;
 
   /* Cursor Ambient Tracking Tokens */
   --cursor-ambient-gold: rgba(255, 199, 44, 0.10);
@@ -251,6 +252,29 @@
   --duration-sheet: 340ms;
 
   /* ------------------------------------------------------------------------
+     Chesapeake Bay accent (DESIGN.md §1b). Water, Bay artwork and data-viz ONLY:
+     never buttons, links-as-actions, or status.
+     ------------------------------------------------------------------------ */
+  --bay-700: #163a5c;                       /* 11.7:1 on white */
+  --bay-500: #1f4e79;                       /*  8.7:1 on white */
+  --bay-300: #6e95bc;                       /* decorative lines / map water edges */
+  --bay-100: #e6eef6;                       /* water fill, tinted panels */
+  --bay-glass: rgba(31, 78, 121, 0.10);
+  --map-water: var(--bay-100);
+  --map-water-edge: var(--bay-300);
+
+  /* Chart ink: the "black" data series and axes; flips to near-white on navy */
+  --chart-ink: var(--md-black);
+  --chart-grid: var(--neutral-black-12);
+
+  /* Maryland heraldry (flag quarters) */
+  --calvert-gold: var(--md-gold);
+  --calvert-black: var(--md-black);
+  --crossland-red: #b61825;
+  --crossland-white: var(--md-white);
+  --md-flag-band-height: 6px;
+
+  /* ------------------------------------------------------------------------
      8. Custom Browser Surfaces
      ------------------------------------------------------------------------ */
   --selection-bg: var(--md-gold-subtle);
@@ -291,19 +315,20 @@ html[data-translucency="frosted"] {
 :root.dark,
 html.dark,
 [data-theme="dark"] {
-  --surface-canvas: var(--md-black);
-  --surface-canvas-subtle: #141416;
-  --surface-card: #161619;
-  --surface-card-subtle: #1c1c20;
-  --surface-card-hover: #222228;
-  --surface-card-muted: #2a2a32;
+  /* "Bay at night": deep Chesapeake navy instead of neutral black */
+  --surface-canvas: #08111b;
+  --surface-canvas-subtle: #0c1824;
+  --surface-card: #101d2b;
+  --surface-card-subtle: #142435;
+  --surface-card-hover: #1a2c40;
+  --surface-card-muted: #20344b;
 
   --surface-border: rgba(255, 255, 255, 0.08);
   --surface-border-strong: rgba(255, 255, 255, 0.16);
 
   /* Glass Material on Dark Base */
-  --glass-bg: rgba(22, 22, 25, var(--glass-opacity));
-  --glass-chrome-solid: #161619;
+  --glass-bg: rgba(16, 29, 43, var(--glass-opacity));
+  --glass-chrome-solid: #101d2b;
   --glass-border-outer: rgba(0, 0, 0, 0.50);
   --glass-border-inner: rgba(255, 255, 255, 0.14);
   --glass-specular: rgba(255, 255, 255, 0.20);
@@ -329,12 +354,22 @@ html.dark,
   --shadow-floating: 0 14px 36px -4px rgba(0, 0, 0, 0.75), 0 4px 12px -2px rgba(0, 0, 0, 0.50);
 
   /* Scroll Under Fade Edge on Dark */
-  --scroll-edge-fade: linear-gradient(to bottom, rgba(11, 11, 12, 1) 0%, rgba(11, 11, 12, 0) 100%);
-  --scroll-edge-fade-bottom: linear-gradient(to top, rgba(11, 11, 12, 1) 0%, rgba(11, 11, 12, 0) 100%);
+  --scroll-edge-fade: linear-gradient(to bottom, rgba(8, 17, 27, 1) 0%, rgba(8, 17, 27, 0) 100%);
+  --scroll-edge-fade-bottom: linear-gradient(to top, rgba(8, 17, 27, 1) 0%, rgba(8, 17, 27, 0) 100%);
+
+  /* Bay accent on navy */
+  --bay-700: #a9c6e3;
+  --bay-500: #7fa8d1;
+  --bay-300: #4f7aa6;
+  --bay-100: #13283d;
+  --bay-glass: rgba(127, 168, 209, 0.12);
+  --md-motif-opacity: 0.06;
+  --chart-ink: #e6edf5;
+  --chart-grid: rgba(255, 255, 255, 0.12);
 
   --mesh-red-top: radial-gradient(circle at 70% 30%, rgba(224, 58, 62, 0.12) 0%, rgba(224, 58, 62, 0) 70%);
   --mesh-gold-top: radial-gradient(circle at 50% 50%, rgba(255, 199, 44, 0.14) 0%, rgba(255, 199, 44, 0) 70%);
-  --mesh-bottom-ambient: radial-gradient(circle at 40% 60%, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
+  --mesh-bottom-ambient: radial-gradient(circle at 40% 60%, rgba(79, 122, 166, 0.18) 0%, transparent 70%);
 
   --cursor-ambient-gold: rgba(255, 199, 44, 0.05);
   --cursor-ambient-red: rgba(255, 255, 255, 0.03);
@@ -358,6 +393,7 @@ html.dark,
     --glass-sat: 100% !important;
     --glass-opacity: 1 !important;
     --glass-bg: var(--glass-chrome-solid) !important;
+    --md-motif-opacity: 0 !important;
   }
 }
 
@@ -369,6 +405,7 @@ html.dark,
     --glass-border-outer: var(--md-black) !important;
     --glass-bg: var(--md-white) !important;
     --glass-blur: 0px !important;
+    --md-motif-opacity: 0 !important;
   }
   :root.dark,
   html.dark,
@@ -378,6 +415,7 @@ html.dark,
     --glass-border-outer: var(--md-white) !important;
     --glass-bg: var(--md-black) !important;
     --glass-blur: 0px !important;
+    --md-motif-opacity: 0 !important;
   }
 }
 

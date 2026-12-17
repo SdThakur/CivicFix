@@ -1,15 +1,10 @@
-"""Root forwarder for redis_limits."""
-from app.core.redis_limits import (
-    RateLimiter,
-    rate_limit,
-    user_or_ip_identity,
-    SLIDING_WINDOW_LUA,
-)
+"""Backward-compatible alias for :mod:`app.core.redis_limits`.
 
-__all__ = [
-    "RateLimiter",
-    "rate_limit",
-    "user_or_ip_identity",
-    "SLIDING_WINDOW_LUA",
-]
+New code should import from ``app.core.redis_limits``.
+"""
 
+import sys
+
+from app.core import redis_limits as _impl
+
+sys.modules[__name__] = _impl

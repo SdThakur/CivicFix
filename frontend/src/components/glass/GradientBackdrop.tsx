@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { MarylandFlag } from '@/components/maryland/Heraldry';
 
 interface GradientBackdropProps {
   showWatermark?: boolean;
@@ -25,26 +26,26 @@ export default function GradientBackdrop({ showWatermark = true }: GradientBackd
 
   return (
     <div className="md-mesh-backdrop" aria-hidden="true">
-      {/* 1. Primary Coral-Red Radiant Top-Right Aura (Sunset warmth) */}
+      {/* 1. Red warmth at the top-right edge (Chesapeake sunrise) */}
       <div 
         className="md-mesh-backdrop-red-top animate-mesh-drift" 
         style={{ animationDuration: '72s', ...animationStyle }} 
       />
 
-      {/* 2. Luminous Golden-Amber Sunlight Blob (Top-Right Core) */}
+      {/* 2. Gold sunrise core (top-right) */}
       <div 
         className="md-mesh-backdrop-gold-top animate-mesh-drift" 
         style={{ animationDuration: '84s', animationDirection: 'alternate-reverse', ...animationStyle }} 
       />
 
-      {/* 3. Soft Ambient Bottom-Left Reflection (Muted balance) */}
+      {/* 3. Chesapeake Bay haze (bottom-left) */}
       <div 
         className="md-mesh-backdrop-bottom animate-mesh-drift" 
         style={{ animationDuration: '92s', ...animationStyle }} 
       />
 
-      {/* 4. Maryland Flag Calvert Heritage Quartered Motif (Left-flank watermark) */}
-      {showWatermark && <div className="md-flag-watermark" />}
+      {/* 4. Maryland flag heraldry, fading out from the top-left canton */}
+      {showWatermark && <MarylandFlag className="md-flag-watermark" />}
     </div>
   );
 }

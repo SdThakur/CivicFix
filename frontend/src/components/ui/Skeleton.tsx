@@ -3,6 +3,7 @@
 import React from 'react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { useI18n } from '@/lib/i18n';
 
 interface SkeletonProps {
   className?: string;
@@ -41,12 +42,13 @@ export default function Skeleton({ className, variant = 'rectangular' }: Skeleto
 }
 
 export function FeedSkeleton({ count = 3 }: { count?: number }) {
+  const { t } = useI18n();
   return (
-    <div className="space-y-4" role="status" aria-label="Loading reports feed">
+    <div className="space-y-4" role="status" aria-label={t("Loading reports feed")}>
       {Array.from({ length: count }).map((_, idx) => (
         <Skeleton key={idx} variant="card" />
       ))}
-      <span className="sr-only">Loading content...</span>
+      <span className="sr-only">{t("Loading content...")}</span>
     </div>
   );
 }

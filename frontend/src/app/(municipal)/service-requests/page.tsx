@@ -25,8 +25,10 @@ import {
   FileText
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 
 export default function ServiceRequestsPage() {
+  const { t } = useI18n();
   const [requests, setRequests] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export default function ServiceRequestsPage() {
       setRequests(res.data || []);
     } catch (err) {
       console.error(err);
-      setError('Unable to fetch service requests from municipal dispatch backend.');
+      setError(t("Unable to fetch service requests from municipal dispatch backend."));
     } finally {
       setLoading(false);
     }
@@ -73,7 +75,7 @@ export default function ServiceRequestsPage() {
       fetchRequests();
     } catch (err) {
       console.error(err);
-      alert('Failed to update service request status.');
+      alert(t("Failed to update service request status."));
     }
   };
 
@@ -89,27 +91,27 @@ export default function ServiceRequestsPage() {
       fetchRequests();
     } catch (err) {
       console.error(err);
-      alert('Failed to assign staff member.');
+      alert(t("Failed to assign staff member."));
     }
   };
 
   const getSlaBadge = (status: string) => {
     if (status === 'BREACHED') return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-rose-500/40 bg-rose-500/10 text-rose-400 text-[11px] font-mono font-bold animate-pulse shadow-[0_0_10px_rgba(244,63,94,0.3)]">
-        <span className="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-        BREACHED
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-status-danger-border bg-md-red-subtle text-md-red text-[11px] font-bold animate-pulse">
+        <span className="w-1.5 h-1.5 rounded-full bg-md-red"></span>
+        {t("BREACHED")}
       </span>
     );
     if (status === 'APPROACHING_BREACH' || status === 'APPROACHING') return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-amber-500/40 bg-amber-500/10 text-amber-400 text-[11px] font-mono font-bold">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-        APPROACHING
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-status-warning-border bg-md-gold-subtle text-content-primary text-[11px] font-bold">
+        <span className="w-1.5 h-1.5 rounded-full bg-md-gold"></span>
+        {t("APPROACHING")}
       </span>
     );
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-[11px] font-mono font-medium">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-        HEALTHY
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-surface-border-strong bg-neutral-black-06 text-content-primary text-[11px] font-medium">
+        <span className="w-1.5 h-1.5 rounded-full bg-md-black"></span>
+        {t("HEALTHY")}
       </span>
     );
   };
@@ -117,16 +119,16 @@ export default function ServiceRequestsPage() {
   const getPriorityBadge = (priority: string) => {
     const p = (priority || 'MEDIUM').toUpperCase();
     if (p === 'URGENT' || p === 'CRITICAL' || p === 'P1') return (
-      <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 text-xs font-mono font-bold">P1 CRITICAL</span>
+      <span className="px-2 py-0.5 rounded bg-md-red-subtle text-md-red border border-status-danger-border text-xs font-bold">{t("P1 CRITICAL")}</span>
     );
     if (p === 'HIGH' || p === 'P2') return (
-      <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 text-xs font-mono font-semibold">P2 HIGH</span>
+      <span className="px-2 py-0.5 rounded bg-md-gold-subtle text-content-primary border border-status-warning-border text-xs font-semibold">{t("P2 HIGH")}</span>
     );
     if (p === 'MEDIUM' || p === 'P3') return (
-      <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 text-xs font-mono">P3 MEDIUM</span>
+      <span className="px-2 py-0.5 rounded bg-md-gold-subtle text-content-primary border border-status-warning-border text-xs">{t("P3 MEDIUM")}</span>
     );
     return (
-      <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 text-xs font-mono">P4 LOW</span>
+      <span className="px-2 py-0.5 rounded bg-surface-card-subtle text-content-secondary border border-surface-border-strong text-xs">{t("P4 LOW")}</span>
     );
   };
 
@@ -148,18 +150,19 @@ export default function ServiceRequestsPage() {
     <div className="space-y-6 py-4">
       {/* SLA Alert Banner */}
       {breachedCount > 0 && (
-        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/40 flex items-center justify-between text-rose-300 animate-in fade-in shadow-[0_0_20px_rgba(244,63,94,0.15)]">
+        <div className="p-4 rounded-xl bg-md-red-subtle border border-status-danger-border flex items-center justify-between text-md-red animate-in fade-in">
           <div className="flex items-center gap-3">
-            <ShieldAlert className="w-5 h-5 text-rose-400 flex-shrink-0 animate-pulse" />
+            <ShieldAlert className="w-5 h-5 text-md-red flex-shrink-0 animate-pulse" />
             <span className="font-semibold text-sm">
-              Critical SLA Alert: <strong className="font-mono text-rose-200">{breachedCount}</strong> service request{breachedCount > 1 ? 's have' : ' has'} breached target turnaround timelines.
+              {t("Critical SLA Alert:")}{' '}<strong className="text-md-red">{breachedCount}</strong>{' '}
+              {breachedCount > 1 ? t("service requests have breached target turnaround timelines.") : t("service request has breached target turnaround timelines.")}
             </span>
           </div>
           <button 
             onClick={() => setStatusFilter('ALL')}
-            className="px-3 py-1 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-mono font-bold rounded-lg transition-colors border border-rose-500/30"
+            className="px-3 py-1 bg-md-red-subtle hover:bg-md-red-subtle text-md-red text-xs font-bold rounded-lg transition-colors border border-status-danger-border"
           >
-            Review SLA Breaches
+            {t("Review SLA Breaches")}
           </button>
         </div>
       )}
@@ -167,23 +170,23 @@ export default function ServiceRequestsPage() {
       {/* Header & Control Bar */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-mono font-bold uppercase tracking-wider mb-2 border border-cyan-500/20">
-            <Radio className="w-3.5 h-3.5 text-cyan-400 animate-pulse" /> Municipal Dispatch Telemetry
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-md-gold-subtle text-content-primary text-xs font-bold uppercase tracking-wider mb-2 border border-status-warning-border">
+            <Radio className="w-3.5 h-3.5 text-content-primary animate-pulse" /> {t("Municipal Dispatch Telemetry")}
           </div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3 font-display-lg">
-            311 Service Request Center
+          <h1 className="text-4xl font-extrabold text-content-primary flex items-center gap-3 font-display">
+            {t("311 Service Request Center")}
           </h1>
-          <p className="text-slate-400 text-sm mt-1">Real-time municipal dispatching, response queue monitoring, and SLA health enforcement</p>
+          <p className="text-content-secondary text-sm mt-1">{t("Real-time municipal dispatching, response queue monitoring, and SLA health enforcement")}</p>
         </div>
 
         <div className="flex items-center gap-3">
           <button
             onClick={fetchRequests}
             disabled={loading}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 border border-white/10 text-slate-300 hover:text-white hover:border-cyan-500/50 transition-all text-xs font-mono font-medium disabled:opacity-50"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-card border border-surface-border text-content-primary hover:text-content-primary hover:border-status-warning-border transition-all text-xs font-medium disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-cyan-400 ${loading ? 'animate-spin' : ''}`} />
-            <span>SYNC DATA</span>
+            <RefreshCw className={`w-3.5 h-3.5 text-content-primary ${loading ? 'animate-spin' : ''}`} />
+            <span>{t("SYNC DATA")}</span>
           </button>
         </div>
       </div>
@@ -191,185 +194,185 @@ export default function ServiceRequestsPage() {
       {/* Stitch KPI Telemetry Section */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* KPI 1 */}
-        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-white/10 hover:border-cyan-500/40 transition-all">
+        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-surface-border hover:border-status-warning-border transition-all">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-medium text-slate-400">Total Logged Requests</span>
-            <FileText className="w-4 h-4 text-cyan-400" />
+            <span className="text-xs font-medium text-content-secondary">{t("Total Logged Requests")}</span>
+            <FileText className="w-4 h-4 text-content-primary" />
           </div>
           <div className="flex items-end justify-between">
-            <span className="font-mono text-3xl font-extrabold text-white">{loading ? '...' : requests.length}</span>
-            <span className="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">Telemetry Active</span>
+            <span className="text-3xl font-extrabold text-content-primary">{loading ? '...' : requests.length}</span>
+            <span className="text-[11px] text-content-primary bg-md-gold-subtle px-2 py-0.5 rounded border border-status-warning-border">{t("Telemetry Active")}</span>
           </div>
         </div>
 
         {/* KPI 2 */}
-        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-rose-500/30 shadow-[0_0_15px_rgba(244,63,94,0.1)]">
+        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-status-danger-border">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-medium text-slate-400">SLA Breaches</span>
-            <AlertCircle className="w-4 h-4 text-rose-400" />
+            <span className="text-xs font-medium text-content-secondary">{t("SLA Breaches")}</span>
+            <AlertCircle className="w-4 h-4 text-md-red" />
           </div>
           <div className="flex items-end justify-between">
-            <span className="font-mono text-3xl font-extrabold text-rose-400 drop-shadow-[0_0_8px_rgba(244,63,94,0.5)]">
+            <span className="text-3xl font-extrabold text-md-red">
               {loading ? '...' : breachedCount}
             </span>
-            <span className="text-[11px] font-mono text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 uppercase tracking-wider font-bold">
+            <span className="text-[11px] text-md-red bg-md-red-subtle px-2 py-0.5 rounded border border-status-danger-border uppercase tracking-wider font-bold">
               {breachedCount > 0 ? 'CRITICAL' : 'NOMINAL'}
             </span>
           </div>
         </div>
 
         {/* KPI 3 */}
-        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-amber-500/20">
+        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-status-warning-border">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-medium text-slate-400">Approaching SLA Deadline</span>
-            <Clock className="w-4 h-4 text-amber-400" />
+            <span className="text-xs font-medium text-content-secondary">{t("Approaching SLA Deadline")}</span>
+            <Clock className="w-4 h-4 text-content-primary" />
           </div>
           <div className="flex items-end justify-between">
-            <span className="font-mono text-3xl font-extrabold text-amber-400">
+            <span className="text-3xl font-extrabold text-content-primary">
               {loading ? '...' : approachingCount}
             </span>
-            <span className="text-[11px] font-mono text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-              Action Priority
+            <span className="text-[11px] text-content-primary bg-md-gold-subtle px-2 py-0.5 rounded border border-status-warning-border">
+              {t("Action Priority")}
             </span>
           </div>
         </div>
 
         {/* KPI 4 */}
-        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-emerald-500/20">
+        <div className="glass-card rounded-2xl p-4 flex flex-col justify-between h-28 relative overflow-hidden group border border-surface-border-strong">
           <div className="flex justify-between items-start">
-            <span className="text-xs font-medium text-slate-400">Nominal SLA Healthy</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <span className="text-xs font-medium text-content-secondary">{t("Nominal SLA Healthy")}</span>
+            <CheckCircle2 className="w-4 h-4 text-content-primary" />
           </div>
           <div className="flex items-end justify-between">
-            <span className="font-mono text-3xl font-extrabold text-emerald-400">
+            <span className="text-3xl font-extrabold text-content-primary">
               {loading ? '...' : healthyCount}
             </span>
-            <span className="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
-              On Schedule
+            <span className="text-[11px] text-content-primary bg-neutral-black-06 px-2 py-0.5 rounded border border-surface-border-strong">
+              {t("On Schedule")}
             </span>
           </div>
         </div>
       </div>
 
       {/* Search & Filter Toolbar */}
-      <div className="glass-panel p-4 rounded-2xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="glass-panel p-4 rounded-2xl border border-surface-border flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-content-secondary" />
           <input
             type="text"
-            placeholder="Search SR Number, Issue ID, Staff..."
+            placeholder={t("Search SR Number, Issue ID, Staff...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-900/80 border border-slate-800 rounded-xl text-xs text-white pl-10 pr-4 py-2 focus:ring-1 focus:ring-cyan-500 outline-none font-mono placeholder:text-slate-500"
+            className="w-full bg-surface-card border border-surface-border rounded-xl text-xs text-content-primary pl-10 pr-4 py-2 focus:ring-1 focus:ring-md-gold outline-none placeholder:text-content-muted"
           />
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
           <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="text-xs text-slate-400 font-mono uppercase">Filter Status:</span>
+            <SlidersHorizontal className="w-3.5 h-3.5 text-content-primary" />
+            <span className="text-xs text-content-secondary uppercase">{t("Filter Status:")}</span>
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-slate-900 border border-slate-800 text-xs font-mono text-cyan-300 rounded-xl px-3 py-2 outline-none focus:ring-1 focus:ring-cyan-500"
+            className="bg-surface-card border border-surface-border text-xs text-content-primary rounded-xl px-3 py-2 outline-none focus:ring-1 focus:ring-md-gold"
           >
-            <option value="ALL">ALL STATUSES</option>
-            <option value="SUBMITTED">SUBMITTED</option>
-            <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
-            <option value="UNDER_INSPECTION">UNDER INSPECTION</option>
-            <option value="ASSIGNED">ASSIGNED</option>
-            <option value="IN_PROGRESS">IN PROGRESS</option>
-            <option value="RESOLVED">RESOLVED</option>
-            <option value="CLOSED">CLOSED</option>
-            <option value="REJECTED">REJECTED</option>
+            <option value="ALL">{t("ALL STATUSES")}</option>
+            <option value="SUBMITTED">{t("SUBMITTED")}</option>
+            <option value="ACKNOWLEDGED">{t("ACKNOWLEDGED")}</option>
+            <option value="UNDER_INSPECTION">{t("UNDER INSPECTION")}</option>
+            <option value="ASSIGNED">{t("ASSIGNED")}</option>
+            <option value="IN_PROGRESS">{t("IN PROGRESS")}</option>
+            <option value="RESOLVED">{t("RESOLVED")}</option>
+            <option value="CLOSED">{t("CLOSED")}</option>
+            <option value="REJECTED">{t("REJECTED")}</option>
           </select>
         </div>
       </div>
 
       {/* Main SLA Health Telemetry Table Container */}
-      <div className="glass-panel border border-white/10 rounded-2xl overflow-visible relative shadow-[0_0_25px_rgba(0,0,0,0.4)]">
-        <div className="p-4 border-b border-white/10 flex justify-between items-center bg-slate-900/40">
+      <div className="glass-panel border border-surface-border rounded-2xl overflow-visible relative shadow-card">
+        <div className="p-4 border-b border-surface-border flex justify-between items-center bg-surface-card">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <h3 className="font-mono text-sm text-white font-bold uppercase tracking-wider">
-              SLA Health Telemetry Log
+            <Activity className="w-4 h-4 text-content-primary animate-pulse" />
+            <h3 className="text-base text-content-primary font-bold uppercase tracking-wider">
+              {t("SLA Health Telemetry Log")}
             </h3>
           </div>
-          <span className="text-xs font-mono text-slate-400">
-            Showing <strong className="text-cyan-400">{filteredRequests.length}</strong> entries
+          <span className="text-xs text-content-secondary">
+            {t("Showing")}{' '}<strong className="text-content-primary">{filteredRequests.length}</strong> {t("entries")}
           </span>
         </div>
 
         {error && (
-          <div className="flex items-center justify-between p-4 bg-rose-500/10 border-b border-rose-500/30 text-rose-300 text-sm font-mono">
+          <div className="flex items-center justify-between p-4 bg-md-red-subtle border-b border-status-danger-border text-md-red text-sm">
             <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+              <AlertCircle className="w-5 h-5 text-md-red flex-shrink-0" />
               <span>{error}</span>
             </div>
             <button
               onClick={fetchRequests}
-              className="px-3 py-1.5 text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 rounded-lg transition-colors border border-rose-500/30"
+              className="px-3 py-1.5 text-xs font-bold bg-md-red-subtle hover:bg-md-red-subtle rounded-lg transition-colors border border-status-danger-border"
             >
-              Retry Connection
+              {t("Retry Connection")}
             </button>
           </div>
         )}
 
         {loading ? (
           <div className="p-16 flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
-            <span className="text-xs font-mono text-slate-400 uppercase tracking-wider">Retrieving Dispatch Stream...</span>
+            <Loader2 className="w-8 h-8 animate-spin text-content-primary" />
+            <span className="text-xs text-content-secondary uppercase tracking-wider">{t("Retrieving Dispatch Stream...")}</span>
           </div>
         ) : (
           <>
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto min-h-[350px]">
               <table className="w-full text-left text-xs whitespace-nowrap">
-                <thead className="bg-slate-900/80 text-slate-400 border-b border-white/10 font-mono text-[11px] uppercase tracking-wider">
+                <thead className="bg-surface-card text-content-secondary border-b border-surface-border text-[11px] uppercase tracking-wider">
                   <tr>
-                    <th className="p-4 font-bold">SR Tracking ID</th>
-                    <th className="p-4 font-bold">Current Status</th>
-                    <th className="p-4 font-bold">SLA Health</th>
-                    <th className="p-4 font-bold">Priority</th>
-                    <th className="p-4 font-bold">Logged Date</th>
-                    <th className="p-4 font-bold">Assigned Dispatch</th>
-                    <th className="p-4 font-bold text-right">Actions</th>
+                    <th className="p-4 font-bold">{t("SR Tracking ID")}</th>
+                    <th className="p-4 font-bold">{t("Current Status")}</th>
+                    <th className="p-4 font-bold">{t("SLA Health")}</th>
+                    <th className="p-4 font-bold">{t("Priority")}</th>
+                    <th className="p-4 font-bold">{t("Logged Date")}</th>
+                    <th className="p-4 font-bold">{t("Assigned Dispatch")}</th>
+                    <th className="p-4 font-bold text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/5 font-mono">
+                <tbody className="divide-y divide-surface-border font-mono">
                   {filteredRequests.map((req: any) => (
                     <tr 
                       key={req.id} 
-                      className={`hover:bg-cyan-500/[0.03] transition-colors group ${
-                        req.sla_status === 'BREACHED' ? 'bg-rose-500/[0.02]' : ''
+                      className={`hover:bg-surface-card-hover transition-colors group ${
+                        req.sla_status === 'BREACHED' ? 'bg-md-red-subtle' : ''
                       }`}
                     >
                       <td className="p-4">
                         <button 
                           onClick={() => setSelectedSR(req)}
-                          className="font-bold text-cyan-400 hover:text-cyan-300 hover:underline flex items-center gap-1.5 group-hover:translate-x-0.5 transition-transform"
+                          className="font-bold text-content-primary hover:text-content-primary hover:underline flex items-center gap-1.5 group-hover:translate-x-0.5 transition-transform"
                         >
                           <span>{req.sr_number}</span>
                           <Eye className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
                         </button>
-                        <div className="text-[10px] text-slate-500 font-mono mt-0.5">Issue #{req.issue_id}</div>
+                        <div className="text-[10px] text-content-muted mt-0.5">{t("Issue #")}{req.issue_id}</div>
                       </td>
                       <td className="p-4">
                         <select
                           value={req.status}
                           onChange={(e) => updateStatus(req.id, e.target.value)}
-                          className="bg-slate-900 border border-slate-700 text-xs font-mono font-bold rounded-lg px-2.5 py-1.5 text-slate-200 focus:ring-1 focus:ring-cyan-500 outline-none"
+                          className="bg-surface-card border border-surface-border-strong text-xs font-bold rounded-lg px-2.5 py-1.5 text-content-primary focus:ring-1 focus:ring-md-gold outline-none"
                         >
-                          <option value="SUBMITTED">SUBMITTED</option>
-                          <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
-                          <option value="UNDER_INSPECTION">UNDER INSPECTION</option>
-                          <option value="VERIFIED">VERIFIED</option>
-                          <option value="ASSIGNED">ASSIGNED</option>
-                          <option value="IN_PROGRESS">IN PROGRESS</option>
-                          <option value="RESOLVED">RESOLVED</option>
-                          <option value="CLOSED">CLOSED</option>
-                          <option value="REJECTED">REJECTED</option>
+                          <option value="SUBMITTED">{t("SUBMITTED")}</option>
+                          <option value="ACKNOWLEDGED">{t("ACKNOWLEDGED")}</option>
+                          <option value="UNDER_INSPECTION">{t("UNDER INSPECTION")}</option>
+                          <option value="VERIFIED">{t("VERIFIED")}</option>
+                          <option value="ASSIGNED">{t("ASSIGNED")}</option>
+                          <option value="IN_PROGRESS">{t("IN PROGRESS")}</option>
+                          <option value="RESOLVED">{t("RESOLVED")}</option>
+                          <option value="CLOSED">{t("CLOSED")}</option>
+                          <option value="REJECTED">{t("REJECTED")}</option>
                         </select>
                       </td>
                       <td className="p-4">
@@ -378,36 +381,37 @@ export default function ServiceRequestsPage() {
                       <td className="p-4">
                         {getPriorityBadge(req.priority_override)}
                       </td>
-                      <td className="p-4 text-slate-400">
+                      <td className="p-4 text-content-secondary">
                         {new Date(req.created_at).toLocaleDateString()}
                       </td>
-                      <td className="p-4 text-slate-300">
+                      <td className="p-4 text-content-primary">
                         {assigningId === req.id ? (
                           <div className="flex items-center gap-2">
                             <input
                               type="number"
-                              placeholder="Staff ID"
+                              placeholder={t("Staff ID")}
                               value={assignedStaffId}
                               onChange={(e) => setAssignedStaffId(e.target.value)}
-                              className="w-20 bg-slate-900 border border-cyan-500/50 rounded px-2 py-1 text-xs text-white outline-none font-mono"
+                              className="w-20 bg-surface-card border border-status-warning-border rounded px-2 py-1 text-xs text-content-primary outline-none"
                             />
                             <button
                               onClick={() => assignStaff(req.id)}
-                              className="px-2 py-1 bg-cyan-600 hover:bg-cyan-500 text-black font-bold rounded text-xs transition-colors"
+                              className="px-2 py-1 bg-action-primary hover:bg-action-primary-hover text-md-black font-bold rounded text-xs transition-colors"
                             >
-                              Save
+                              {t("Save")}
                             </button>
                             <button
                               onClick={() => setAssigningId(null)}
-                              className="text-slate-400 hover:text-white text-xs px-1"
+                              aria-label={t("Cancel")}
+                              className="text-content-secondary hover:text-content-primary p-1 rounded-md"
                             >
-                              ✕
+                              <X className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-slate-300 font-mono">
-                            <UserCheck className="w-3.5 h-3.5 text-purple-400" />
-                            {req.assigned_to_id ? `User #${req.assigned_to_id}` : <span className="text-slate-500 italic">Unassigned</span>}
+                          <span className="inline-flex items-center gap-1.5 text-content-primary">
+                            <UserCheck className="w-3.5 h-3.5 text-content-primary" />
+                            {req.assigned_to_id ? `User #${req.assigned_to_id}` : <span className="text-content-muted italic">{t("Unassigned")}</span>}
                           </span>
                         )}
                       </td>
@@ -417,43 +421,43 @@ export default function ServiceRequestsPage() {
                             e.stopPropagation();
                             setOpenMenuId(openMenuId === req.id ? null : req.id);
                           }}
-                          className="text-slate-400 hover:text-cyan-400 p-2 rounded-lg hover:bg-slate-800 transition-colors"
+                          className="text-content-secondary hover:text-content-primary p-2 rounded-lg hover:bg-surface-card-hover transition-colors"
                         >
                           <MoreVertical className="w-4 h-4" />
                         </button>
 
                         {/* Dropdown Menu */}
                         {openMenuId === req.id && (
-                          <div className="absolute right-4 top-12 z-50 w-56 bg-slate-950 border border-cyan-500/30 rounded-xl shadow-[0_0_25px_rgba(0,0,0,0.8)] py-1.5 text-left animate-in fade-in slide-in-from-top-2">
+                          <div className="absolute right-4 top-12 z-50 w-56 bg-surface-card border border-status-warning-border rounded-xl shadow-card py-1.5 text-left animate-in fade-in slide-in-from-top-2">
                             <button
                               onClick={() => {
                                 setSelectedSR(req);
                                 setOpenMenuId(null);
                               }}
-                              className="w-full px-4 py-2.5 text-xs font-mono text-slate-200 hover:bg-cyan-500/10 hover:text-cyan-300 flex items-center gap-2 transition-colors"
+                              className="w-full px-4 py-2.5 text-xs text-content-primary hover:bg-md-gold-subtle hover:text-content-primary flex items-center gap-2 transition-colors"
                             >
-                              <Eye className="w-4 h-4 text-cyan-400" /> Inspect Detailed Drawer
+                              <Eye className="w-4 h-4 text-content-primary" /> {t("Inspect Detailed Drawer")}
                             </button>
                             <button
                               onClick={() => {
                                 setAssigningId(req.id);
                                 setOpenMenuId(null);
                               }}
-                              className="w-full px-4 py-2.5 text-xs font-mono text-slate-200 hover:bg-cyan-500/10 hover:text-purple-300 flex items-center gap-2 transition-colors"
+                              className="w-full px-4 py-2.5 text-xs text-content-primary hover:bg-md-gold-subtle hover:text-content-primary flex items-center gap-2 transition-colors"
                             >
-                              <UserCheck className="w-4 h-4 text-purple-400" /> Assign Dispatch Staff
+                              <UserCheck className="w-4 h-4 text-content-primary" /> {t("Assign Dispatch Staff")}
                             </button>
                             <button
                               onClick={() => updateStatus(req.id, 'IN_PROGRESS')}
-                              className="w-full px-4 py-2.5 text-xs font-mono text-slate-200 hover:bg-cyan-500/10 hover:text-amber-300 flex items-center gap-2 transition-colors"
+                              className="w-full px-4 py-2.5 text-xs text-content-primary hover:bg-md-gold-subtle hover:text-content-primary flex items-center gap-2 transition-colors"
                             >
-                              <Zap className="w-4 h-4 text-amber-400" /> Dispatch Crew (In Progress)
+                              <Zap className="w-4 h-4 text-content-primary" /> {t("Dispatch Crew (In Progress)")}
                             </button>
                             <button
                               onClick={() => updateStatus(req.id, 'RESOLVED')}
-                              className="w-full px-4 py-2.5 text-xs font-mono text-emerald-400 hover:bg-emerald-500/10 flex items-center gap-2 border-t border-slate-800 transition-colors mt-1 pt-2"
+                              className="w-full px-4 py-2.5 text-xs text-content-primary hover:bg-neutral-black-06 flex items-center gap-2 border-t border-surface-border transition-colors mt-1 pt-2"
                             >
-                              <CheckCircle2 className="w-4 h-4" /> Mark Fully Resolved
+                              <CheckCircle2 className="w-4 h-4" /> {t("Mark Fully Resolved")}
                             </button>
                           </div>
                         )}
@@ -462,8 +466,8 @@ export default function ServiceRequestsPage() {
                   ))}
                   {filteredRequests.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="p-12 text-center text-slate-500 font-mono text-xs">
-                        No 311 service requests matched your search filters.
+                      <td colSpan={7} className="p-12 text-center text-content-muted text-xs">
+                        {t("No 311 service requests matched your search filters.")}
                       </td>
                     </tr>
                   )}
@@ -472,79 +476,79 @@ export default function ServiceRequestsPage() {
             </div>
 
             {/* Mobile Stacked Cards */}
-            <div className="block md:hidden space-y-3 p-4 bg-slate-950">
+            <div className="block md:hidden space-y-3 p-4 bg-surface-card">
               {filteredRequests.map((req: any) => (
-                <div key={req.id} className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3 relative action-menu-container">
+                <div key={req.id} className="p-4 rounded-xl bg-surface-card border border-surface-border space-y-3 relative action-menu-container">
                   <div className="flex justify-between items-start gap-2 pr-6">
                     <div>
-                      <div className="text-xs font-mono font-bold text-cyan-400 mb-1">{req.sr_number}</div>
-                      <h3 className="text-sm font-semibold text-white leading-tight">Linked Issue #{req.issue_id}</h3>
+                      <div className="text-xs font-bold text-content-primary mb-1">{req.sr_number}</div>
+                      <h3 className="text-base font-semibold text-content-primary leading-tight">{t("Linked Issue #")}{req.issue_id}</h3>
                     </div>
                     <button 
                       onClick={(e) => {
                         e.stopPropagation();
                         setOpenMenuId(openMenuId === req.id ? null : req.id);
                       }}
-                      className="absolute top-4 right-4 text-slate-400 p-1 hover:text-white rounded"
+                      className="absolute top-4 right-4 text-content-secondary p-1 hover:text-content-primary rounded"
                     >
                       <MoreVertical className="w-4 h-4" />
                     </button>
 
                     {/* Mobile Menu */}
                     {openMenuId === req.id && (
-                      <div className="absolute right-4 top-12 z-50 w-48 bg-slate-950 border border-cyan-500/30 rounded-xl shadow-2xl py-1 text-left">
+                      <div className="absolute right-4 top-12 z-50 w-48 bg-surface-card border border-status-warning-border rounded-xl shadow-2xl py-1 text-left">
                         <button
                           onClick={() => {
                             setSelectedSR(req);
                             setOpenMenuId(null);
                           }}
-                          className="w-full px-3 py-2 text-xs font-mono text-slate-200 hover:bg-slate-800 flex items-center gap-2"
+                          className="w-full px-3 py-2 text-xs text-content-primary hover:bg-surface-card-hover flex items-center gap-2"
                         >
-                          <Eye className="w-4 h-4 text-cyan-400" /> View Details
+                          <Eye className="w-4 h-4 text-content-primary" /> {t("View Details")}
                         </button>
                         <button
                           onClick={() => updateStatus(req.id, 'RESOLVED')}
-                          className="w-full px-3 py-2 text-xs font-mono text-emerald-400 hover:bg-slate-800 flex items-center gap-2 border-t border-slate-800"
+                          className="w-full px-3 py-2 text-xs text-content-primary hover:bg-surface-card-hover flex items-center gap-2 border-t border-surface-border"
                         >
-                          <CheckCircle2 className="w-4 h-4" /> Mark Resolved
+                          <CheckCircle2 className="w-4 h-4" /> {t("Mark Resolved")}
                         </button>
                       </div>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+                  <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500 font-medium">Status</span>
+                      <span className="text-content-muted font-medium">{t("Status")}</span>
                       <select
                         value={req.status}
                         onChange={(e) => updateStatus(req.id, e.target.value)}
-                        className="bg-slate-800 border border-slate-700 font-bold rounded px-2 py-1 text-cyan-300 outline-none"
+                        className="bg-surface-card-subtle border border-surface-border-strong font-bold rounded px-2 py-1 text-content-primary outline-none"
                       >
-                        <option value="SUBMITTED">SUBMITTED</option>
-                        <option value="IN_PROGRESS">IN PROGRESS</option>
-                        <option value="RESOLVED">RESOLVED</option>
-                        <option value="CLOSED">CLOSED</option>
+                        <option value="SUBMITTED">{t("SUBMITTED")}</option>
+                        <option value="IN_PROGRESS">{t("IN PROGRESS")}</option>
+                        <option value="RESOLVED">{t("RESOLVED")}</option>
+                        <option value="CLOSED">{t("CLOSED")}</option>
                       </select>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500 font-medium">Assigned To</span>
-                      <span className="text-slate-300 truncate">User #{req.assigned_to_id || 'Unassigned'}</span>
+                      <span className="text-content-muted font-medium">{t("Assigned To")}</span>
+                      <span className="text-content-primary truncate">{t("User #")}{req.assigned_to_id || t("Unassigned")}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-800/80 mt-1">
+                  <div className="flex items-center justify-between pt-3 border-t border-surface-border mt-1">
                     {getSlaBadge(req.sla_status)}
                     <button
                       onClick={() => setSelectedSR(req)}
-                      className="text-xs font-mono text-cyan-400 font-bold hover:underline"
+                      className="text-xs text-content-primary font-bold hover:underline"
                     >
-                      Inspect Drawer →
+                      {t("Inspect Drawer →")}
                     </button>
                   </div>
                 </div>
               ))}
               {filteredRequests.length === 0 && (
-                <div className="text-center p-8 font-mono text-xs text-slate-500">No requests found.</div>
+                <div className="text-center p-8 text-xs text-content-muted">{t("No requests found.")}</div>
               )}
             </div>
           </>
@@ -553,66 +557,66 @@ export default function ServiceRequestsPage() {
 
       {/* Stitch-Inspired Slide-Over Incident Detail Drawer */}
       {selectedSR && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/80 backdrop-blur-md transition-opacity">
-          <div className="w-full md:max-w-2xl bg-slate-950 border-l border-white/10 h-full overflow-y-auto p-6 shadow-[-20px_0_40px_rgba(0,0,0,0.8)] animate-in slide-in-from-right space-y-6 flex flex-col justify-between">
+        <div className="fixed inset-0 z-50 flex justify-end bg-neutral-black-40 backdrop-blur-sm transition-opacity">
+          <div className="w-full md:max-w-2xl bg-surface-card border-l border-surface-border h-full overflow-y-auto p-6 shadow-[-20px_0_40px_rgba(0,0,0,0.8)] animate-in slide-in-from-right space-y-6 flex flex-col justify-between">
             <div className="space-y-6">
               {/* Drawer Top Header */}
-              <div className="flex items-start justify-between border-b border-white/10 pb-4">
+              <div className="flex items-start justify-between border-b border-surface-border pb-4">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 text-[10px] font-mono font-bold uppercase tracking-wider">
-                      311 Service Ticket
+                    <span className="px-2 py-0.5 rounded bg-md-gold-subtle text-content-primary border border-status-warning-border text-[10px] font-bold uppercase tracking-wider">
+                      {t("311 Service Ticket")}
                     </span>
                     {getSlaBadge(selectedSR.sla_status)}
                   </div>
-                  <h2 className="text-3xl font-extrabold text-white tracking-tight font-display-lg mt-1">{selectedSR.sr_number}</h2>
+                  <h2 className="text-4xl font-extrabold text-content-primary font-display mt-1">{selectedSR.sr_number}</h2>
                 </div>
                 <button 
                   onClick={() => setSelectedSR(null)}
-                  className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-900 border border-transparent hover:border-slate-800 transition-all"
+                  className="p-2 text-content-secondary hover:text-content-primary rounded-full hover:bg-surface-card-hover border border-transparent hover:border-surface-border transition-all"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {/* Grid Context Cards */}
-              <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-                <div className="glass-card p-4 rounded-xl border border-white/10">
-                  <div className="text-slate-400 font-semibold mb-1 flex items-center gap-1.5 uppercase">
-                    <Building className="w-3.5 h-3.5 text-cyan-400" /> Linked Issue ID
+              <div className="grid grid-cols-2 gap-4 text-xs">
+                <div className="glass-card p-4 rounded-xl border border-surface-border">
+                  <div className="text-content-secondary font-semibold mb-1 flex items-center gap-1.5 uppercase">
+                    <Building className="w-3.5 h-3.5 text-content-primary" /> {t("Linked Issue ID")}
                   </div>
-                  <div className="font-bold text-white text-sm">Issue #{selectedSR.issue_id}</div>
+                  <div className="font-bold text-content-primary text-sm">{t("Issue #")}{selectedSR.issue_id}</div>
                 </div>
 
-                <div className="glass-card p-4 rounded-xl border border-white/10">
-                  <div className="text-slate-400 font-semibold mb-1 flex items-center gap-1.5 uppercase">
-                    <UserCheck className="w-3.5 h-3.5 text-purple-400" /> Assigned Dispatcher
+                <div className="glass-card p-4 rounded-xl border border-surface-border">
+                  <div className="text-content-secondary font-semibold mb-1 flex items-center gap-1.5 uppercase">
+                    <UserCheck className="w-3.5 h-3.5 text-content-primary" /> {t("Assigned Dispatcher")}
                   </div>
-                  <div className="font-bold text-white text-sm">
-                    {selectedSR.assigned_to_id ? `User #${selectedSR.assigned_to_id}` : 'Unassigned'}
+                  <div className="font-bold text-content-primary text-sm">
+                    {selectedSR.assigned_to_id ? `User #${selectedSR.assigned_to_id}` : t("Unassigned")}
                   </div>
                 </div>
               </div>
 
               {/* Key SLA Deadlines */}
               <div className="space-y-3">
-                <h3 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-amber-400" /> Key SLA Deadlines & Response Targets
+                <h3 className="text-xs font-bold text-content-secondary uppercase tracking-wider flex items-center gap-2">
+                  <Calendar className="w-4 h-4 text-content-primary" /> {t("Key SLA Deadlines & Response Targets")}
                 </h3>
-                <div className="p-4 rounded-2xl bg-slate-900/60 border border-white/10 space-y-3 text-xs font-mono">
+                <div className="p-4 rounded-2xl bg-surface-card border border-surface-border space-y-3 text-xs">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400">Initial Response Due:</span>
-                    <span className="text-cyan-300 font-bold">
-                      {selectedSR.sla_response_due_at ? new Date(selectedSR.sla_response_due_at).toLocaleString() : 'Not Set'}
+                    <span className="text-content-secondary">{t("Initial Response Due:")}</span>
+                    <span className="text-content-primary font-bold">
+                      {selectedSR.sla_response_due_at ? new Date(selectedSR.sla_response_due_at).toLocaleString() : t("Not Set")}
                     </span>
                   </div>
-                  <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                    <div className="bg-cyan-500 h-full w-[65%] shadow-[0_0_8px_rgba(0,242,255,0.8)]"></div>
+                  <div className="w-full bg-surface-card-subtle h-1.5 rounded-full overflow-hidden">
+                    <div className="bg-md-gold h-full w-[65%]"></div>
                   </div>
                   <div className="flex justify-between items-center pt-1">
-                    <span className="text-slate-400">Full Resolution Due:</span>
-                    <span className="text-amber-300 font-bold">
-                      {selectedSR.sla_resolution_due_at ? new Date(selectedSR.sla_resolution_due_at).toLocaleString() : 'Not Set'}
+                    <span className="text-content-secondary">{t("Full Resolution Due:")}</span>
+                    <span className="text-content-primary font-bold">
+                      {selectedSR.sla_resolution_due_at ? new Date(selectedSR.sla_resolution_due_at).toLocaleString() : t("Not Set")}
                     </span>
                   </div>
                 </div>
@@ -620,24 +624,24 @@ export default function ServiceRequestsPage() {
 
               {/* Live Action Log Timeline */}
               <div className="space-y-3">
-                <h3 className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between border-b border-white/10 pb-2">
-                  <span className="flex items-center gap-2"><History className="w-4 h-4 text-emerald-400" /> Status Transition Action Log</span>
-                  <span className="text-cyan-400 text-[10px]">LIVE SYNC</span>
+                <h3 className="text-xs font-bold text-content-secondary uppercase tracking-wider flex items-center justify-between border-b border-surface-border pb-2">
+                  <span className="flex items-center gap-2"><History className="w-4 h-4 text-content-primary" /> {t("Status Transition Action Log")}</span>
+                  <span className="text-content-primary text-[10px]">{t("LIVE SYNC")}</span>
                 </h3>
                 <div className="space-y-3">
                   {selectedSR.status_history && selectedSR.status_history.length > 0 ? (
                     selectedSR.status_history.map((hist: any, index: number) => (
-                      <div key={hist.id || index} className="p-3.5 rounded-xl bg-slate-900/80 border border-white/5 text-xs font-mono space-y-1 relative pl-4 border-l-2 border-l-emerald-500">
-                        <div className="flex justify-between text-slate-400">
-                          <span className="font-bold text-emerald-400 uppercase">{hist.to_status}</span>
+                      <div key={hist.id || index} className="p-3.5 rounded-xl bg-surface-card border border-surface-border text-xs space-y-1">
+                        <div className="flex justify-between text-content-secondary">
+                          <span className="font-bold text-content-primary uppercase">{hist.to_status}</span>
                           <span className="text-[11px]">{new Date(hist.created_at).toLocaleString()}</span>
                         </div>
-                        {hist.notes && <p className="text-slate-300 italic pt-1">{hist.notes}</p>}
+                        {hist.notes && <p className="text-content-primary italic pt-1">{hist.notes}</p>}
                       </div>
                     ))
                   ) : (
-                    <div className="p-4 rounded-xl bg-slate-900/40 border border-white/5 text-xs font-mono text-slate-500 text-center">
-                      Initial status registered: <strong className="text-cyan-400">{selectedSR.status}</strong>
+                    <div className="p-4 rounded-xl bg-surface-card border border-surface-border text-xs text-content-muted text-center">
+                      {t("Initial status registered:")}{' '}<strong className="text-content-primary">{selectedSR.status}</strong>
                     </div>
                   )}
                 </div>
@@ -645,18 +649,18 @@ export default function ServiceRequestsPage() {
             </div>
 
             {/* Bottom Drawer Actions */}
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+            <div className="pt-4 border-t border-surface-border flex items-center justify-between gap-3">
               <button
                 onClick={() => updateStatus(selectedSR.id, 'RESOLVED')}
-                className="flex-1 py-2.5 px-4 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-mono text-xs font-bold rounded-xl border border-emerald-500/40 transition-all flex items-center justify-center gap-2"
+                className="flex-1 py-2.5 px-4 bg-neutral-black-06 hover:bg-neutral-black-06 text-content-primary text-xs font-bold rounded-xl border border-surface-border-strong transition-all flex items-center justify-center gap-2"
               >
-                <CheckCircle2 className="w-4 h-4" /> Mark Fully Resolved
+                <CheckCircle2 className="w-4 h-4" /> {t("Mark Fully Resolved")}
               </button>
               <button
                 onClick={() => setSelectedSR(null)}
-                className="py-2.5 px-5 bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-bold rounded-xl border border-slate-700 transition-colors"
+                className="py-2.5 px-5 bg-surface-card-subtle hover:bg-surface-card-hover text-content-primary text-xs font-bold rounded-xl border border-surface-border-strong transition-colors"
               >
-                Close Drawer
+                {t("Close Drawer")}
               </button>
             </div>
           </div>

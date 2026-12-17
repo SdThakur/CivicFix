@@ -16,7 +16,8 @@ import {
   Maximize2, 
   Minimize2,
   Search,
-  ArrowUpDown
+  ArrowUpDown,
+  Users
 } from 'lucide-react';
 import { issueApi, reportApi } from '@/lib/api';
 import { useIssuesInBounds } from '@/lib/supabase/queries';
@@ -25,20 +26,14 @@ import StatusBadge from '@/components/ui/StatusBadge';
 import EmptyState from '@/components/ui/EmptyState';
 
 import dynamic from 'next/dynamic';
+import MapLoading from '@/components/map/MapLoading';
+import { useI18n } from '@/lib/i18n';
 
 const GoogleMapView = dynamic(
   () => import('@/components/map/GoogleMapView'),
   {
     ssr: false,
-    loading: () => (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-surface-canvas/60 p-6 text-center space-y-2">
-        <div className="w-8 h-8 rounded-full bg-[#ffc72c]/20 flex items-center justify-center animate-pulse">
-          <MapPin className="w-4 h-4 text-[#b61825]" />
-        </div>
-        <p className="text-xs font-bold text-content-primary">City Geospatial Radar</p>
-        <p className="text-[11px] text-content-secondary">Loading map tiles...</p>
-      </div>
-    ),
+    loading: () => <MapLoading />,
   }
 );
 
@@ -46,6 +41,7 @@ const CATEGORY_FILTERS = ['ALL', 'Pothole', 'Streetlight', 'Trash', 'Sidewalk', 
 const STATUS_FILTERS = ['ALL', 'SUBMITTED', 'IN_PROGRESS', 'VERIFICATION', 'RESOLVED'];
 
 function MapPageContent() {
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const latParam = searchParams.get('lat');
   const lngParam = searchParams.get('lng');
@@ -220,7 +216,7 @@ function MapPageContent() {
         }
       }
     } catch (err: any) {
-      setError('Unable to load issues from server. Make sure the backend is active.');
+      setError(t("Unable to load issues from server. Make sure the backend is active."));
       setIssues([]);
     } finally {
       setLoading(false);
@@ -279,21 +275,21 @@ function MapPageContent() {
           <div className="space-y-2 z-10 text-left">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-gold text-xs font-bold tracking-tight shadow-sm text-md-black">
               <span className="w-2 h-2 rounded-full bg-[#b61825] animate-pulse" />
-              <span>Live Geospatial Operations Standard</span>
+              <span>{t("Live Geospatial Operations Standard")}</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-content-primary tracking-[-0.03em] font-display leading-[1.15]">
-              Public Infrastructure <span className="text-[#b61825]">City Map</span>
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-content-primary tracking-[-0.005em] font-display leading-[1.05]">
+              {t("Public Infrastructure")}{' '}<span className="text-[#b61825]">{t("City Map")}</span>
             </h1>
 
             <p className="text-xs sm:text-sm text-content-secondary max-w-xl font-normal leading-relaxed">
-              Real-time geospatial radar of road hazards, work orders, cluster density, and verified repairs.
+              {t("Real-time geospatial radar of road hazards, work orders, cluster density, and verified repairs.")}
             </p>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap z-10">
             {/* Accessible List / Map View Toggle */}
-            <div className="flex items-center rounded-2xl bg-black/[0.05] p-1 border border-black/[0.06]" role="group" aria-label="View Mode">
+            <div className="flex items-center rounded-2xl bg-black/[0.05] p-1 border border-black/[0.06]" role="group" aria-label={t("View Mode")}>
               <button
                 onClick={() => setViewMode('map')}
                 className={`min-h-[40px] px-4 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
@@ -304,7 +300,7 @@ function MapPageContent() {
                 aria-pressed={viewMode === 'map'}
               >
                 <MapIcon className="w-4 h-4" />
-                <span>Map View</span>
+                <span>{t("Map View")}</span>
               </button>
               <button
                 onClick={() => setViewMode('list')}
@@ -316,7 +312,7 @@ function MapPageContent() {
                 aria-pressed={viewMode === 'list'}
               >
                 <List className="w-4 h-4" />
-                <span>Accessible List</span>
+                <span>{t("Accessible List")}</span>
               </button>
             </div>
 
@@ -324,15 +320,15 @@ function MapPageContent() {
               onClick={fetchIssues}
               disabled={loading}
               className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-2xl lucid-glass-panel specular-edge text-content-primary hover:bg-black/[0.04] active:scale-95 transition-all flex items-center gap-2 border border-black/[0.06] text-xs font-bold"
-              title="Refresh map incidents"
-              aria-label="Refresh incident feed"
+              title={t("Refresh map incidents")}
+              aria-label={t("Refresh incident feed")}
             >
               <RefreshCw className={`w-4 h-4 text-content-primary ${loading ? 'animate-spin' : ''}`} />
-              <span className="hidden sm:inline">Refresh</span>
+              <span className="hidden sm:inline">{t("Refresh")}</span>
             </button>
             
             <div className="px-4 py-2 rounded-2xl bg-black/[0.05] border border-black/[0.06] text-xs font-bold text-content-primary flex items-center gap-1.5">
-              <span className="text-[#b61825] font-black text-sm tabular-nums">{mappableIssues.length}</span> Mapped
+              <span className="text-[#b61825] font-black text-sm tabular-nums">{mappableIssues.length}</span> {t("Mapped")}
             </div>
           </div>
         </div>
@@ -341,7 +337,7 @@ function MapPageContent() {
         <div className="p-1.5 rounded-2xl liquid-glass-surface specular-edge border border-surface-border flex items-center gap-2 overflow-x-auto no-scrollbar flex-shrink-0 shadow-sm">
           <div className="flex items-center gap-1.5 pl-2.5 pr-1 text-content-secondary text-xs font-bold flex-shrink-0">
             <Filter className="w-3.5 h-3.5 text-content-primary" />
-            <span>Category:</span>
+            <span>{t("Category:")}</span>
           </div>
 
           {CATEGORY_FILTERS.map((cat) => (
@@ -370,7 +366,7 @@ function MapPageContent() {
                   : 'text-content-muted hover:text-content-primary hover:bg-neutral-black-06'
               }`}
             >
-              {s === 'ALL' ? 'All Status' : s.replace('_', ' ')}
+              {s === 'ALL' ? t("All Status") : s.replace('_', ' ')}
             </button>
           ))}
         </div>
@@ -386,7 +382,7 @@ function MapPageContent() {
             onClick={fetchIssues} 
             className="min-h-[44px] px-4 text-xs font-bold btn-md-red text-white rounded-xl"
           >
-            Try Again
+            {t("Try Again")}
           </button>
         </div>
       )}
@@ -400,7 +396,7 @@ function MapPageContent() {
       {/* VIEW MODE 1: ACCESSIBLE LIST VIEW (FULL ALTERNATIVE TO MAP)               */}
       {/* ========================================================================= */}
       {viewMode === 'list' ? (
-        <section className="flex-1 min-h-0 surface-card-solid p-4 sm:p-5 rounded-2xl border border-surface-border flex flex-col overflow-hidden space-y-3.5" aria-label="Accessible Incident Directory">
+        <section className="flex-1 min-h-0 surface-card-solid p-4 sm:p-5 rounded-2xl border border-surface-border flex flex-col overflow-hidden space-y-3.5" aria-label={t("Accessible Incident Directory")}>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-surface-border pb-3 flex-shrink-0">
             <div className="relative flex-1 max-w-md">
               <Search className="w-4 h-4 text-content-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -408,33 +404,34 @@ function MapPageContent() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter by title, category, or street address..."
+                placeholder={t("Filter by title, category, or street address...")}
                 className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-card-subtle border border-surface-border text-xs font-semibold text-content-primary focus:outline-none focus:ring-2 focus:ring-md-black"
-                aria-label="Filter incidents"
+                aria-label={t("Filter incidents")}
               />
             </div>
 
             <div className="flex items-center gap-2">
               <ArrowUpDown className="w-3.5 h-3.5 text-content-muted" />
-              <label htmlFor="sort-select" className="text-xs font-bold text-content-secondary">Sort by:</label>
+              <label htmlFor="sort-select" className="text-xs font-bold text-content-secondary">{t("Sort by:")}</label>
               <select
                 id="sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="bg-surface-card-subtle border border-surface-border rounded-xl text-xs font-bold text-content-primary px-3 py-2 focus:outline-none"
               >
-                <option value="priority">Urgency Score (High to Low)</option>
-                <option value="reports">Report Count</option>
-                <option value="date">Most Recent</option>
+                <option value="priority">{t("Urgency Score (High to Low)")}</option>
+                <option value="reports">{t("Report Count")}</option>
+                <option value="date">{t("Most Recent")}</option>
               </select>
             </div>
           </div>
 
           {filteredIssues.length === 0 ? (
             <EmptyState
-              title="No incidents matching search criteria"
-              description="Try adjusting your keywords, selecting 'All Categories', or clearing status filters."
-              actionLabel="Reset Search Filters"
+              illustration="crab"
+              title={t("No incidents matching search criteria")}
+              description={t("Try adjusting your keywords, selecting 'All Categories', or clearing status filters.")}
+              actionLabel={t("Reset Search Filters")}
               onAction={() => { setSearchQuery(''); setSelectedCategory('ALL'); setSelectedStatus('ALL'); }}
             />
           ) : (
@@ -442,12 +439,12 @@ function MapPageContent() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-surface-border text-content-muted uppercase tracking-wider font-bold">
-                    <th className="py-3 px-3">Hazard Title & Location</th>
-                    <th className="py-3 px-3">Category</th>
-                    <th className="py-3 px-3">Lifecycle Status</th>
-                    <th className="py-3 px-3 text-center">Urgency</th>
-                    <th className="py-3 px-3 text-center">Citizen Reports</th>
-                    <th className="py-3 px-3 text-right">Actions</th>
+                    <th className="py-3 px-3">{t("Hazard Title & Location")}</th>
+                    <th className="py-3 px-3">{t("Category")}</th>
+                    <th className="py-3 px-3">{t("Lifecycle Status")}</th>
+                    <th className="py-3 px-3 text-center">{t("Urgency")}</th>
+                    <th className="py-3 px-3 text-center">{t("Citizen Reports")}</th>
+                    <th className="py-3 px-3 text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-border">
@@ -457,7 +454,7 @@ function MapPageContent() {
                       className="hover:bg-neutral-black-06 transition-colors group focus-within:bg-neutral-black-06"
                     >
                       <td className="py-3.5 px-3">
-                        <div className="font-bold text-sm text-content-primary">{issue.title}</div>
+                        <div className="font-bold text-sm text-content-primary">{t(issue.title)}</div>
                         <div className="text-content-secondary text-[11px] flex items-center gap-1 mt-0.5">
                           <MapPin className="w-3 h-3 text-md-red" />
                           <span>{issue.location?.address}</span>
@@ -465,7 +462,7 @@ function MapPageContent() {
                       </td>
                       <td className="py-3.5 px-3">
                         <span className="px-2.5 py-1 rounded-full bg-neutral-black-06 text-content-primary font-bold text-[11px]">
-                          {issue.category}
+                          {t(issue.category)}
                         </span>
                       </td>
                       <td className="py-3.5 px-3">
@@ -475,16 +472,16 @@ function MapPageContent() {
                         {Math.round(issue.priority_score || 50)}
                       </td>
                       <td className="py-3.5 px-3 text-center font-bold text-content-secondary">
-                        👥 {issue.report_count || 1}
+                        <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" aria-hidden="true" />{issue.report_count || 1}</span>
                       </td>
                       <td className="py-3.5 px-3 text-right">
                         <button
                           onClick={() => handleLocateOnMap(issue)}
                           className="min-h-[40px] px-3.5 py-1.5 rounded-xl btn-md-gold text-md-black font-bold text-xs shadow-sm hover:scale-105 active:scale-95 transition-all inline-flex items-center gap-1"
-                          aria-label={`View ${issue.title} on map`}
+                          aria-label={`${t('View on Map')}: ${t(issue.title)}`}
                         >
                           <MapIcon className="w-3.5 h-3.5 text-md-black" />
-                          <span>View on Map</span>
+                          <span>{t("View on Map")}</span>
                         </button>
                       </td>
                     </tr>
@@ -525,11 +522,11 @@ function MapPageContent() {
             <div className="hidden lg:flex lucid-glass-panel p-5 flex-col h-full rounded-[2rem] border border-black/[0.06] min-h-0">
               <div className="flex items-center justify-between border-b border-black/[0.06] pb-3 mb-3 flex-shrink-0">
                 <span className="text-xs font-black text-content-primary uppercase tracking-wider">
-                  {loading ? 'Scanning Cluster...' : `${mappableIssues.length} Incidents Found`}
+                  {loading ? t("Scanning Cluster...") : `${mappableIssues.length} Incidents Found`}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#b61825]/10 text-[11px] font-bold text-[#b61825]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#b61825] animate-pulse" />
-                  Live Feed
+                  {t("Live Feed")}
                 </span>
               </div>
 
@@ -544,9 +541,10 @@ function MapPageContent() {
                   ))
                 ) : mappableIssues.length === 0 ? (
                   <EmptyState
-                    title="No mapped incidents"
-                    description="No incidents match the active filter criteria."
-                    actionLabel="Clear Filters"
+                    illustration="lighthouse"
+                    title={t("No mapped incidents")}
+                    description={t("No incidents match the active filter criteria.")}
+                    actionLabel={t("Clear Filters")}
                     onAction={() => { setSelectedCategory('ALL'); setSelectedStatus('ALL'); }}
                   />
                 ) : (
@@ -570,8 +568,8 @@ function MapPageContent() {
                           <StatusBadge status={issue.status} size="sm" />
                         </div>
 
-                        <h3 className="font-bold text-content-primary text-sm leading-snug">
-                          {issue.title}
+                        <h3 className="font-bold text-content-primary text-base leading-snug">
+                          {t(issue.title)}
                         </h3>
 
                         {issue.location && (
@@ -583,10 +581,10 @@ function MapPageContent() {
 
                         <div className="flex items-center justify-between text-xs pt-2 border-t border-black/[0.06]">
                           <span className="text-content-muted font-semibold">
-                            👥 {issue.report_count ?? 1} Citizen Report
+                            <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" aria-hidden="true" />{issue.report_count ?? 1} {t("Citizen Report")}</span>
                           </span>
                           <span className="font-bold text-content-primary tabular-nums">
-                            Score: {Math.round(issue.priority_score || 50)}
+                            {t("Score:")}{' '}{Math.round(issue.priority_score || 50)}
                           </span>
                         </div>
                       </button>
@@ -621,18 +619,18 @@ function MapPageContent() {
               className="p-2 cursor-pointer flex-shrink-0 flex flex-col items-center select-none"
               role="button"
               tabIndex={0}
-              aria-label={`Incident bottom sheet currently in ${sheetState} mode. Tap to cycle.`}
+              aria-label={t('Incident details panel. Tap to resize.')}
             >
               <div className="w-12 h-1.5 rounded-full bg-neutral-black-12 mb-1.5" />
               <div className="w-full px-4 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-md-red" />
                   <span className="text-xs font-black text-content-primary">
-                    {mappableIssues.length} Incidents Near You
+                    {mappableIssues.length} {t("Incidents Near You")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1 text-content-secondary text-xs font-bold">
-                  <span>{sheetState === 'peek' ? 'Expand' : sheetState === 'half' ? 'Full' : 'Close'}</span>
+                  <span>{sheetState === 'peek' ? t("Expand") : sheetState === 'half' ? t("Full") : t("Close")}</span>
                   {sheetState === 'peek' ? (
                     <ChevronUp className="w-4 h-4" />
                   ) : sheetState === 'half' ? (
@@ -648,7 +646,7 @@ function MapPageContent() {
             {sheetState === 'peek' && selectedIssue && (
               <div className="px-4 pb-2 truncate">
                 <div className="text-xs font-bold text-content-primary truncate">
-                  Target: {selectedIssue.title}
+                  {t("Target:")}{' '}{t(selectedIssue.title)}
                 </div>
               </div>
             )}
@@ -677,7 +675,7 @@ function MapPageContent() {
                         </span>
                         <StatusBadge status={issue.status} size="sm" />
                       </div>
-                      <h4 className="font-bold text-xs text-content-primary line-clamp-1">{issue.title}</h4>
+                      <h4 className="font-bold text-xs text-content-primary line-clamp-1">{t(issue.title)}</h4>
                       <p className="text-[11px] text-content-secondary truncate">{issue.location?.address}</p>
                     </button>
                   );
@@ -695,8 +693,9 @@ function MapPageContent() {
 }
 
 export default function PublicMapPage() {
+  const { t } = useI18n();
   return (
-    <Suspense fallback={<div className="p-8 text-content-muted font-bold">Loading public infrastructure map...</div>}>
+    <Suspense fallback={<div className="p-8 text-content-muted font-bold">{t("Loading public infrastructure map...")}</div>}>
       <MapPageContent />
     </Suspense>
   );

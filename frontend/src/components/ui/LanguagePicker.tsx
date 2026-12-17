@@ -5,13 +5,13 @@ import { Globe } from 'lucide-react';
 import { useI18n, Language } from '@/lib/i18n';
 
 export default function LanguagePicker() {
-  const { lang, setLang } = useI18n();
+  const { t, lang, setLang } = useI18n();
 
   return (
     <div 
       className="inline-flex items-center p-1 rounded-xl liquid-glass-surface specular-edge border border-surface-border text-xs font-bold"
       role="group"
-      aria-label="Language selector"
+      aria-label={t("Language selector")}
     >
       <Globe className="w-3.5 h-3.5 text-content-secondary ml-1 mr-1" />
       <button
@@ -22,9 +22,9 @@ export default function LanguagePicker() {
             : 'text-content-secondary hover:text-content-primary'
         }`}
         aria-pressed={lang === 'en'}
-        aria-label="English language"
+        aria-label={t("English language")}
       >
-        EN
+        {t("EN")}
       </button>
       <button
         onClick={() => setLang('es')}
@@ -34,9 +34,9 @@ export default function LanguagePicker() {
             : 'text-content-secondary hover:text-content-primary'
         }`}
         aria-pressed={lang === 'es'}
-        aria-label="Idioma español"
+        aria-label={t("Idioma español")}
       >
-        ES
+        {t("ES")}
       </button>
     </div>
   );

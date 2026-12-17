@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { 
   Camera, 
   MapPin, 
@@ -13,18 +12,14 @@ import {
   Info,
   ThumbsUp,
   Clock,
-  Sparkles,
   Share2,
   CheckCircle2,
   ChevronDown,
   ShieldCheck,
-  Scale,
-  Zap,
   Check,
   X,
   FileCheck2,
   Layers,
-  HelpCircle,
   Activity,
   ArrowUpRight
 } from 'lucide-react';
@@ -32,26 +27,22 @@ import { analyticsApi, issueApi, reportApi } from '@/lib/api';
 import type { Issue } from '@/types';
 import StatusBadge from '@/components/ui/StatusBadge';
 import CursorAmbient from '@/components/glass/CursorAmbient';
+import { FlagBand, MarylandOutline } from '@/components/maryland';
 
 import dynamic from 'next/dynamic';
+import MapLoading from '@/components/map/MapLoading';
+import { useI18n } from '@/lib/i18n';
 
 const GoogleMapView = dynamic(
   () => import('@/components/map/GoogleMapView'),
   {
     ssr: false,
-    loading: () => (
-      <div className="w-full h-full flex flex-col items-center justify-center bg-surface-canvas/60 p-6 text-center space-y-2">
-        <div className="w-8 h-8 rounded-full bg-[#ffc72c]/20 flex items-center justify-center animate-pulse">
-          <MapPin className="w-4 h-4 text-[#b61825]" />
-        </div>
-        <p className="text-xs font-bold text-content-primary">Interactive Dispatch Radar</p>
-        <p className="text-[11px] text-content-secondary">Loading geospatial layer...</p>
-      </div>
-    ),
+    loading: () => <MapLoading />,
   }
 );
 
 export default function LandingPage() {
+  const { t } = useI18n();
   const [stats, setStats] = useState<any>(null);
   const [recentIssues, setRecentIssues] = useState<Issue[]>([]);
   const [selectedIssue, setSelectedIssue] = useState<Issue | null>(null);
@@ -150,8 +141,8 @@ export default function LandingPage() {
     ? `${stats.resolution_rate_pct}%`
     : '83.3%';
   const avgResolutionDays = stats?.avg_resolution_time_days != null
-    ? `${stats.avg_resolution_time_days} days`
-    : '2.4 days';
+    ? `${stats.avg_resolution_time_days} ${t('days')}`
+    : `2.4 ${t('days')}`;
 
   // 6 Pipeline Steps for the Horizontal Timeline
   const workflowSteps = [
@@ -172,8 +163,17 @@ export default function LandingPage() {
       {/* SECTION 1: HERO WITH HEADLINE, SUBHEAD, CTAS & LIVE MINI-MAP (B5)          */}
       {/* ========================================================================= */}
       <section className="lucid-glass-plate specular-edge p-6 sm:p-10 lg:p-12 relative overflow-hidden rounded-[2.5rem] border border-black/[0.06] dark:border-white/[0.08] shadow-card">
-        {/* Subtle Maryland Accent Top Edge Stripe */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-md-red via-md-gold to-md-red" />
+        {/* Maryland flag band along the top edge */}
+        <div className="absolute top-0 left-0 right-0">
+          <FlagBand height={8} />
+        </div>
+
+        {/* Faint state outline in Chesapeake blue, behind the copy */}
+        <MarylandOutline
+          className="absolute -bottom-8 -left-10 z-0 w-[560px] max-w-[110%] text-bay-500 opacity-[0.08] pointer-events-none"
+          fill="var(--bay-100)"
+          strokeWidth={2.5}
+        />
 
         {/* Ambient Top-Right Luminous Spill */}
         <div 
@@ -184,30 +184,26 @@ export default function LandingPage() {
           aria-hidden="true"
         />
         
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Left Column (7 cols): Headline (max 680px), Subhead, CTAs, Telemetry */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            
-            {/* Operational Standard Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-gold text-xs font-bold tracking-tight shadow-sm text-md-black">
-              <div className="w-4 h-4 rounded-full overflow-hidden bg-white/90 p-0.5 flex items-center justify-center shadow-xs">
-                <Image src="/logo.webp" alt="" width={14} height={14} className="w-full h-full object-contain" priority />
-              </div>
-              <span>Maryland Civic Operations Standard</span>
-            </div>
-
+          <div className="md-enter lg:col-span-7 space-y-6 text-left">
             {/* Display Heading: Capped at max-width 680px with natural phrasing line breaks (B5) */}
             <div className="max-w-[680px]">
-              <h1 className="text-3xl sm:text-5xl lg:text-5xl font-black tracking-[-0.035em] text-content-primary font-display leading-[1.12]">
-                Turn Street Hazards into Verified Repairs — <br className="hidden sm:inline" />
-                <span className="text-[#b61825]">Without the 311 Bureaucracy.</span>
+              <h1 className="text-[2.5rem] sm:text-6xl lg:text-7xl font-extrabold tracking-[-0.01em] text-content-primary font-display leading-[0.98]">
+                {t("Turn Street Hazards into Verified Repairs —")}{' '}<br className="hidden sm:inline" />
+                <span className="text-md-red">{t("Without the 311 Bureaucracy.")}</span>
               </h1>
             </div>
 
             {/* High-Legibility Outcome Subhead (Capped at 620px) */}
             <p className="text-base sm:text-lg text-content-secondary max-w-[620px] font-normal leading-relaxed">
-              Snap a photo of potholes, dark streetlights, or road hazards. Gemini Vision triages damage in under 5 seconds, PostGIS radar merges 100m duplicates, and municipal crews dispatch with verified photo closeout proof.
+              {t("Snap a photo of potholes, dark streetlights, or road hazards. Gemini Vision triages damage in under 5 seconds, PostGIS radar merges 100m duplicates, and municipal crews dispatch with verified photo closeout proof.")}
+            </p>
+
+            <p className="inline-flex items-center gap-2 rounded-full border border-surface-border bg-bay-100 px-3.5 py-1.5 text-xs font-semibold text-bay-700">
+              <MarylandOutline className="h-3.5 w-auto text-bay-500" fill="currentColor" strokeWidth={0} />
+              {t("From Garrett to Worcester — all 24 Maryland jurisdictions")}
             </p>
 
             {/* Primary & Secondary CTAs with physical tactile active states (B9) */}
@@ -217,7 +213,7 @@ export default function LandingPage() {
                 className="min-h-[48px] px-7 py-3 rounded-2xl btn-md-red text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
               >
                 <Camera className="w-4 h-4 text-white" />
-                <span>Snap & Report Infrastructure</span>
+                <span>{t("Snap & Report Infrastructure")}</span>
               </Link>
 
               <Link
@@ -225,7 +221,7 @@ export default function LandingPage() {
                 className="min-h-[48px] px-7 py-3 rounded-2xl btn-md-gold text-md-black font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
               >
                 <MapPin className="w-4 h-4 text-md-black" />
-                <span>Explore Live Geospatial Radar</span>
+                <span>{t("Explore Live Geospatial Radar")}</span>
               </Link>
             </div>
 
@@ -233,11 +229,11 @@ export default function LandingPage() {
             <div className="pt-4 border-t border-surface-border space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold tracking-wider text-content-secondary uppercase">
-                  Live Dispatch Telemetry
+                  {t("Live Dispatch Telemetry")}
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-neutral-black-06 border border-surface-border text-[10px] font-bold text-content-secondary">
                   <span className="w-1.5 h-1.5 rounded-full bg-md-gold animate-pulse" />
-                  Live Sync
+                  {t("Live Sync")}
                 </span>
               </div>
 
@@ -251,10 +247,10 @@ export default function LandingPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="text-xl sm:text-2xl font-black text-content-primary font-display tabular-nums">
+                      <div className="text-2xl sm:text-3xl font-extrabold text-content-primary font-display tabular-nums">
                         {totalReports}
                       </div>
-                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">Total Reports</div>
+                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">{t("Total Reports")}</div>
                     </>
                   )}
                 </div>
@@ -268,10 +264,10 @@ export default function LandingPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="text-xl sm:text-2xl font-black text-emerald-700 font-display tabular-nums">
+                      <div className="text-2xl sm:text-3xl font-extrabold text-content-primary font-display tabular-nums">
                         {resolvedTotal}
                       </div>
-                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">Issues Resolved</div>
+                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">{t("Issues Resolved")}</div>
                     </>
                   )}
                 </div>
@@ -285,10 +281,10 @@ export default function LandingPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="text-xl sm:text-2xl font-black text-content-primary font-display tabular-nums">
+                      <div className="text-2xl sm:text-3xl font-extrabold text-content-primary font-display tabular-nums">
                         {resolutionRatePct}
                       </div>
-                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">Resolution Rate</div>
+                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">{t("Resolution Rate")}</div>
                     </>
                   )}
                 </div>
@@ -302,10 +298,10 @@ export default function LandingPage() {
                     </div>
                   ) : (
                     <>
-                      <div className="text-xl sm:text-2xl font-black text-content-primary font-display tabular-nums">
+                      <div className="text-2xl sm:text-3xl font-extrabold text-content-primary font-display tabular-nums">
                         {avgResolutionDays}
                       </div>
-                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">Avg Turnaround</div>
+                      <div className="text-[11px] font-semibold text-content-muted mt-0.5">{t("Avg Turnaround")}</div>
                     </>
                   )}
                 </div>
@@ -325,9 +321,9 @@ export default function LandingPage() {
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-md-red opacity-75"></span>
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-md-red"></span>
                   </span>
-                  <span>Live Reports</span>
+                  <span>{t("Live Reports")}</span>
                   <span className="px-1.5 py-0.2 rounded-full bg-md-gold text-md-black text-[10px] font-black tabular-nums">
-                    {recentIssues.length} active
+                    {recentIssues.length} {t("active")}
                   </span>
                 </div>
 
@@ -335,7 +331,7 @@ export default function LandingPage() {
                   href="/map"
                   className="liquid-glass-surface specular-edge px-3 py-1.5 rounded-xl border border-surface-border text-xs font-bold text-content-primary hover:text-md-red flex items-center gap-1 shadow-sm backdrop-blur-md transition-colors"
                 >
-                  <span>Full Map</span>
+                  <span>{t("Full Map")}</span>
                   <ExternalLink className="w-3 h-3 ml-0.5" />
                 </Link>
               </div>
@@ -356,19 +352,19 @@ export default function LandingPage() {
                     <div className="flex items-center gap-2 min-w-0 pr-2">
                       <StatusBadge status={selectedIssue.status} size="sm" />
                       <span className="font-bold text-xs truncate text-content-primary">
-                        {selectedIssue.title}
+                        {t(selectedIssue.title)}
                       </span>
                     </div>
                   ) : (
                     <span className="font-semibold text-xs text-content-secondary truncate">
-                      Tap any pin to view triage data
+                      {t("Tap any pin to view triage data")}
                     </span>
                   )}
                   <Link 
                     href="/map" 
                     className="text-[11px] font-bold text-md-red hover:underline flex-shrink-0"
                   >
-                    Explore all →
+                    {t("Explore all →")}
                   </Link>
                 </div>
               </div>
@@ -384,15 +380,11 @@ export default function LandingPage() {
       {/* Dedicated visual moment with large-type benefit statement                 */}
       {/* ========================================================================= */}
       <section className="py-14 sm:py-24 text-center space-y-4 max-w-4xl mx-auto px-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b61825]/10 text-[#b61825] text-xs font-bold tracking-tight border border-[#b61825]/20">
-          <Zap className="w-3.5 h-3.5 text-[#b61825]" />
-          <span>Civic Operating Standard</span>
-        </div>
-        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-content-primary tracking-[-0.035em] font-display leading-[1.12]">
-          From citizen smartphone to verified street repair in under 48 hours.
+        <h2 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-content-primary tracking-[-0.01em] font-display leading-[1.0]">
+          {t("From citizen smartphone to verified street repair in under 48 hours.")}
         </h2>
         <p className="text-base sm:text-xl text-content-secondary max-w-2xl mx-auto font-normal leading-relaxed pt-2">
-          Transparent. Algorithmic. Proven with cryptographic photo evidence — eliminating black-hole tickets and duplicate dispatch overhead forever.
+          {t("Transparent. Algorithmic. Proven with cryptographic photo evidence — eliminating black-hole tickets and duplicate dispatch overhead forever.")}
         </p>
       </section>
 
@@ -402,15 +394,15 @@ export default function LandingPage() {
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-surface-border pb-3">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-[-0.025em] text-content-primary font-display">
-              Why Cities Are Upgrading from Legacy 311
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+              {t("Why Cities Are Upgrading from Legacy 311")}
             </h2>
             <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-              Comparison between traditional municipal phone hotlines and CivicFix AI spatial operations.
+              {t("Comparison between traditional municipal phone hotlines and CivicFix AI spatial operations.")}
             </p>
           </div>
           <div className="text-xs font-bold text-content-muted">
-            Civic Modernization Index
+            {t("Civic Modernization Index")}
           </div>
         </div>
 
@@ -419,13 +411,13 @@ export default function LandingPage() {
           <div className="p-6 sm:p-8 rounded-[2rem] bg-black/[0.02] border border-black/[0.06] space-y-5 text-left">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-red-600 bg-red-100/60 px-3 py-1 rounded-full border border-red-200">
-                Legacy 311 Call Centers
+                {t("Legacy 311 Call Centers")}
               </span>
-              <span className="text-xs font-mono text-content-muted">Outdated Pipeline</span>
+              <span className="text-xs font-semibold text-content-muted">{t("Outdated Pipeline")}</span>
             </div>
 
-            <h3 className="text-xl font-bold text-content-primary font-display">
-              Slow, opaque, and overwhelmed by duplicates
+            <h3 className="text-2xl font-bold text-content-primary font-display">
+              {t("Slow, opaque, and overwhelmed by duplicates")}
             </h3>
 
             <ul className="space-y-4 text-xs sm:text-sm text-content-secondary">
@@ -433,31 +425,31 @@ export default function LandingPage() {
                 <span className="p-1 rounded-full bg-red-100 text-red-600 mt-0.5 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Blocking Forms:</strong> Uploading photos on slow cell signals freezes or drops the report.</span>
+                <span><strong>{t("Blocking Forms:")}</strong> {t("Uploading photos on slow cell signals freezes or drops the report.")}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1 rounded-full bg-red-100 text-red-600 mt-0.5 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Manual Triage Delay:</strong> 2 to 5 business days before an operator categorizes the hazard.</span>
+                <span><strong>{t("Manual Triage Delay:")}</strong> {t("2 to 5 business days before an operator categorizes the hazard.")}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1 rounded-full bg-red-100 text-red-600 mt-0.5 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Duplicate Call Overload:</strong> Dozens of residents call in the same pothole, creating redundant work orders.</span>
+                <span><strong>{t("Duplicate Call Overload:")}</strong> {t("Dozens of residents call in the same pothole, creating redundant work orders.")}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1 rounded-full bg-red-100 text-red-600 mt-0.5 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Opaque Prioritization:</strong> Tickets prioritized arbitrarily or by political squeakiest-wheel.</span>
+                <span><strong>{t("Opaque Prioritization:")}</strong> {t("Tickets prioritized arbitrarily or by political squeakiest-wheel.")}</span>
               </li>
               <li className="flex items-start gap-3">
                 <span className="p-1 rounded-full bg-red-100 text-red-600 mt-0.5 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Unverified Closeout:</strong> Tickets closed with generic text notes like &quot;Completed&quot; with zero photo proof.</span>
+                <span><strong>{t("Unverified Closeout:")}</strong> {t("Tickets closed with generic text notes like \"Completed\" with zero photo proof.")}</span>
               </li>
             </ul>
           </div>
@@ -468,48 +460,48 @@ export default function LandingPage() {
 
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold uppercase tracking-wider text-[#775a00] bg-[#ffc72c]/20 px-3 py-1 rounded-full border border-[#ffc72c]/40">
-                CivicFix Next-Gen Platform
+                {t("CivicFix Next-Gen Platform")}
               </span>
-              <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
+              <span className="text-xs font-bold text-content-primary flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
-                Production Ready
+                {t("Production Ready")}
               </span>
             </div>
 
-            <h3 className="text-xl font-bold text-content-primary font-display">
-              Sub-5s AI triage, 100m spatial deduplication, verified photo closeout
+            <h3 className="text-2xl font-bold text-content-primary font-display">
+              {t("Sub-5s AI triage, 100m spatial deduplication, verified photo closeout")}
             </h3>
 
             <ul className="space-y-4 text-xs sm:text-sm text-content-primary">
               <li className="flex items-start gap-3">
-                <span className="p-1 rounded-full bg-emerald-100 text-emerald-700 mt-0.5 flex-shrink-0">
+                <span className="p-1 rounded-full bg-md-gold-subtle text-content-primary mt-0.5 flex-shrink-0">
                   <Check className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>202 Accepted Async + IndexedDB:</strong> Zero waiting. Offline queue auto-syncs even in subway dead zones.</span>
+                <span><strong>{t("202 Accepted Async + IndexedDB:")}</strong> {t("Zero waiting. Offline queue auto-syncs even in subway dead zones.")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1 rounded-full bg-emerald-100 text-emerald-700 mt-0.5 flex-shrink-0">
+                <span className="p-1 rounded-full bg-md-gold-subtle text-content-primary mt-0.5 flex-shrink-0">
                   <Check className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Gemini 2.5 Flash Vision:</strong> Computer vision classifies infrastructure category and damage depth in &lt; 5s.</span>
+                <span><strong>{t("Gemini 2.5 Flash Vision:")}</strong> {t("Computer vision classifies infrastructure category and damage depth in < 5s.")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1 rounded-full bg-emerald-100 text-emerald-700 mt-0.5 flex-shrink-0">
+                <span className="p-1 rounded-full bg-md-gold-subtle text-content-primary mt-0.5 flex-shrink-0">
                   <Check className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>100m PostGIS Deduplication:</strong> Auto-merges nearby reports into citizen upvotes to escalate urgency without clutter.</span>
+                <span><strong>{t("100m PostGIS Deduplication:")}</strong> {t("Auto-merges nearby reports into citizen upvotes to escalate urgency without clutter.")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1 rounded-full bg-emerald-100 text-emerald-700 mt-0.5 flex-shrink-0">
+                <span className="p-1 rounded-full bg-md-gold-subtle text-content-primary mt-0.5 flex-shrink-0">
                   <Check className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>5-Factor Mathematical Score:</strong> Algorithmic 0–100 score factoring severity, schools, road arterial tier, and traffic.</span>
+                <span><strong>{t("5-Factor Mathematical Score:")}</strong> {t("Algorithmic 0–100 score factoring severity, schools, road arterial tier, and traffic.")}</span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="p-1 rounded-full bg-emerald-100 text-emerald-700 mt-0.5 flex-shrink-0">
+                <span className="p-1 rounded-full bg-md-gold-subtle text-content-primary mt-0.5 flex-shrink-0">
                   <Check className="w-3.5 h-3.5" />
                 </span>
-                <span><strong>Cryptographic Photo Proof Trigger:</strong> Database strictly forbids status <code>RESOLVED</code> without verified after-photo evidence.</span>
+                <span><strong>{t("Cryptographic Photo Proof Trigger:")}</strong> {t("Database strictly forbids status")}{' '}<code>{t("RESOLVED")}</code> {t("without verified after-photo evidence.")}</span>
               </li>
             </ul>
           </div>
@@ -522,19 +514,15 @@ export default function LandingPage() {
       <section className="space-y-6">
         <div className="border-b border-surface-border pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ffc72c]/20 text-[#6f5400] text-xs font-bold uppercase tracking-wider mb-2">
-              <Scale className="w-3.5 h-3.5" />
-              <span>Algorithmic Equity Standard</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-[-0.025em] text-content-primary font-display">
-              Transparent 5-Factor Priority Scoring
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+              {t("Transparent 5-Factor Priority Scoring")}
             </h2>
             <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-              Every work order is prioritized mathematically on a 0–100 index to eliminate political bias.
+              {t("Every work order is prioritized mathematically on a 0–100 index to eliminate political bias.")}
             </p>
           </div>
           <div className="text-xs font-mono font-bold text-[#b61825] bg-[#b61825]/10 px-3 py-1.5 rounded-xl border border-[#b61825]/20">
-            Score = 0.30D + 0.20R + 0.20C + 0.15E + 0.15T
+            {t("Score = 0.30D + 0.20R + 0.20C + 0.15E + 0.15T")}
           </div>
         </div>
 
@@ -589,18 +577,18 @@ export default function LandingPage() {
             <div key={item.factor} className="lucid-glass-panel p-5 flex flex-col justify-between space-y-3">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className={`w-8 h-8 rounded-xl ${item.bg} ${item.color} font-black text-sm flex items-center justify-center font-mono border ${item.border}`}>
+                  <span className={`w-8 h-8 rounded-xl ${item.bg} ${item.color} font-black text-sm flex items-center justify-center tabular-nums border ${item.border}`}>
                     {item.factor}
                   </span>
                   <span className="font-mono text-xs font-black tracking-wider text-content-primary tabular-nums">
                     {item.weight}
                   </span>
                 </div>
-                <h3 className="font-bold text-sm text-content-primary leading-tight">
-                  {item.name}
+                <h3 className="font-bold text-base text-content-primary leading-tight">
+                  {t(item.name)}
                 </h3>
                 <p className="text-xs text-content-secondary leading-relaxed">
-                  {item.desc}
+                  {t(item.desc)}
                 </p>
               </div>
             </div>
@@ -615,15 +603,15 @@ export default function LandingPage() {
       <section className="space-y-6">
         <div className="border-b border-surface-border pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <h2 className="text-2xl font-black tracking-tight text-content-primary font-display">
-              End-to-End Civic Automation
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+              {t("End-to-End Civic Automation")}
             </h2>
             <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-              Continuous municipal pipeline from citizen smartphone upload to verified street-level closeout.
+              {t("Continuous municipal pipeline from citizen smartphone upload to verified street-level closeout.")}
             </p>
           </div>
           <div className="text-[11px] font-semibold text-content-muted">
-            Automated Lifecycle: 6 Milestones
+            {t("Automated Lifecycle: 6 Milestones")}
           </div>
         </div>
 
@@ -641,11 +629,11 @@ export default function LandingPage() {
                 </div>
                 {/* Step Details */}
                 <div className="space-y-1 pr-2">
-                  <h3 className="font-bold text-sm text-content-primary leading-tight group-hover:text-md-red transition-colors">
-                    {step.title}
+                  <h3 className="font-bold text-base text-content-primary leading-tight group-hover:text-md-red transition-colors">
+                    {t(step.title)}
                   </h3>
                   <p className="text-xs text-content-secondary leading-snug">
-                    {step.desc}
+                    {t(step.desc)}
                   </p>
                 </div>
               </div>
@@ -665,11 +653,11 @@ export default function LandingPage() {
                   {step.step}
                 </div>
                 <div className="space-y-0.5 pt-1">
-                  <h3 className="font-bold text-sm text-content-primary">
-                    {step.title}
+                  <h3 className="font-bold text-base text-content-primary">
+                    {t(step.title)}
                   </h3>
                   <p className="text-xs text-content-secondary leading-relaxed">
-                    {step.desc}
+                    {t(step.desc)}
                   </p>
                 </div>
               </div>
@@ -684,22 +672,18 @@ export default function LandingPage() {
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-surface-border pb-3">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b61825]/10 text-[#b61825] text-xs font-bold tracking-tight mb-2 border border-[#b61825]/20">
-              <span className="w-2 h-2 rounded-full bg-[#b61825] animate-ping" />
-              <span>Real-Time Municipal Dispatch Radar</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-[-0.025em] text-content-primary font-display">
-              Live Incident Activity
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+              {t("Live Incident Activity")}
             </h2>
             <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-              Verified community reports triaged by computer vision with real-time field crew dispatch status.
+              {t("Verified community reports triaged by computer vision with real-time field crew dispatch status.")}
             </p>
           </div>
           <Link 
             href="/map" 
             className="text-xs font-bold text-[#b61825] hover:underline flex items-center gap-1.5 min-h-[44px]"
           >
-            <span>Explore live interactive map</span>
+            <span>{t("Explore live interactive map")}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -726,17 +710,17 @@ export default function LandingPage() {
                     {isResolved ? (
                       <span className="lucid-chip lucid-chip-resolved">
                         <span className="beacon-dot" />
-                        <span>Resolved</span>
+                        <span>{t("Resolved")}</span>
                       </span>
                     ) : isCritical ? (
                       <span className="lucid-chip lucid-chip-critical">
                         <span className="beacon-dot" />
-                        <span>Critical Priority</span>
+                        <span>{t("Critical Priority")}</span>
                       </span>
                     ) : (
                       <span className="lucid-chip lucid-chip-review">
                         <span className="beacon-dot" />
-                        <span>In Dispatch</span>
+                        <span>{t("In Dispatch")}</span>
                       </span>
                     )}
                   </div>
@@ -744,16 +728,16 @@ export default function LandingPage() {
                   {/* Title & Category Badge */}
                   <div className="space-y-1.5">
                     <div className="inline-block px-2.5 py-0.5 rounded-md bg-[#ffc72c]/15 text-[#775a00] text-[11px] font-bold uppercase tracking-wider">
-                      {issue.category}
+                      {t(issue.category)}
                     </div>
-                    <h3 className="text-lg font-bold text-content-primary leading-snug group-hover:text-[#b61825] transition-colors">
-                      {issue.title}
+                    <h3 className="text-xl font-bold text-content-primary leading-snug group-hover:text-[#b61825] transition-colors">
+                      {t(issue.title)}
                     </h3>
                   </div>
 
                   {/* Description */}
                   <p className="text-xs text-content-secondary line-clamp-2 leading-relaxed">
-                    {issue.description || 'Hazard verified via computer vision with multi-point risk index assessment.'}
+                    {(issue.description && t(issue.description)) || t("Hazard verified via computer vision with multi-point risk index assessment.")}
                   </p>
 
                   {/* Geospatial Address */}
@@ -771,14 +755,14 @@ export default function LandingPage() {
                     <span className="p-1.5 rounded-full bg-[#ffc72c]/20 text-[#775a00]">
                       <ThumbsUp className="w-3.5 h-3.5" />
                     </span>
-                    <span className="tabular-nums">{issue.report_count || 1} Citizen Endorsements</span>
+                    <span className="tabular-nums">{issue.report_count || 1} {t("Citizen Endorsements")}</span>
                   </div>
 
                   <Link 
                     href={`/map?lat=${issue.location?.latitude || 38.9784}&lng=${issue.location?.longitude || -76.4922}`}
                     className="text-xs font-bold text-[#b61825] hover:text-[#d9353a] flex items-center gap-1 transition-colors"
                   >
-                    <span>View on map</span>
+                    <span>{t("View on map")}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
@@ -794,18 +778,18 @@ export default function LandingPage() {
       <section className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-surface-border pb-3">
           <div>
-            <h2 className="text-2xl font-black tracking-tight text-content-primary font-display">
-              Active Infrastructure Categories
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+              {t("Active Infrastructure Categories")}
             </h2>
             <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-              Automated computer vision triage trained on municipal public works standards
+              {t("Automated computer vision triage trained on municipal public works standards")}
             </p>
           </div>
           <Link 
             href="/map" 
             className="text-xs font-bold text-md-red hover:underline flex items-center gap-1 min-h-[44px] items-center"
           >
-            <span>View active issues map</span>
+            <span>{t("View active issues map")}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -818,28 +802,28 @@ export default function LandingPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="px-3 py-1 rounded-full bg-[#b61825]/10 text-[#b61825] font-black text-xs tracking-wider uppercase border border-[#b61825]/20">
-                  Priority 1 Corridor Service
+                  {t("Priority 1 Corridor Service")}
                 </span>
-                <span className="text-xs font-bold text-content-muted">Roads & Highways</span>
+                <span className="text-xs font-bold text-content-muted">{t("Roads & Highways")}</span>
               </div>
-              <h3 className="text-xl sm:text-2xl font-black text-content-primary font-display tracking-tight leading-tight">
-                Roadway & Pothole Hazard Response
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-content-primary font-display leading-[1.05]">
+                {t("Roadway & Pothole Hazard Response")}
               </h3>
               <p className="text-sm text-content-secondary leading-relaxed">
-                Automated asphalt fissure depth estimation, travel lane classification, and high-speed corridor risk scoring. Directly routes to State and County DPW asphalt patching units.
+                {t("Automated asphalt fissure depth estimation, travel lane classification, and high-speed corridor risk scoring. Directly routes to State and County DPW asphalt patching units.")}
               </p>
             </div>
 
             <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-4 text-xs font-bold text-content-primary">
                 <div>
-                  <span className="text-content-muted block text-[10px] uppercase font-semibold">Triage Speed</span>
-                  <span>Instant (&lt; 2s)</span>
+                  <span className="text-content-muted block text-[10px] uppercase font-semibold">{t("Triage Speed")}</span>
+                  <span>{t("Instant (< 2s)")}</span>
                 </div>
                 <div className="h-6 w-px bg-surface-border" />
                 <div>
-                  <span className="text-content-muted block text-[10px] uppercase font-semibold">Dispatch Target</span>
-                  <span>24 - 48 Hours</span>
+                  <span className="text-content-muted block text-[10px] uppercase font-semibold">{t("Dispatch Target")}</span>
+                  <span>{t("24 - 48 Hours")}</span>
                 </div>
               </div>
 
@@ -847,7 +831,7 @@ export default function LandingPage() {
                 href="/report?category=pothole"
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl btn-md-red text-white text-xs font-bold shadow-sm hover:scale-[1.02] transition-transform"
               >
-                <span>Report Pothole</span>
+                <span>{t("Report Pothole")}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -858,25 +842,25 @@ export default function LandingPage() {
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="px-2.5 py-1 rounded-full bg-[#ffc72c]/20 text-[#6f5400] font-black text-[11px] tracking-wide uppercase border border-[#ffc72c]/30">
-                  Public Safety
+                  {t("Public Safety")}
                 </span>
-                <span className="text-xs font-bold text-content-muted">Electrical Bureau</span>
+                <span className="text-xs font-bold text-content-muted">{t("Electrical Bureau")}</span>
               </div>
-              <h3 className="text-lg font-bold text-content-primary">
-                Broken Streetlights & Signal Outages
+              <h3 className="text-xl font-bold text-content-primary">
+                {t("Broken Streetlights & Signal Outages")}
               </h3>
               <p className="text-xs text-content-secondary leading-relaxed">
-                Dark intersections and malfunctioning pedestrian signals scored with school zone and transit hub priority multipliers.
+                {t("Dark intersections and malfunctioning pedestrian signals scored with school zone and transit hub priority multipliers.")}
               </p>
             </div>
 
             <div className="pt-3 border-t border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
-              <span className="text-xs font-semibold text-content-muted">BGE & Municipal Grid</span>
+              <span className="text-xs font-semibold text-content-muted">{t("BGE & Municipal Grid")}</span>
               <Link 
                 href="/report?category=streetlight" 
                 className="text-xs font-bold text-content-primary hover:text-[#b61825] flex items-center gap-1"
               >
-                <span>Report Light</span>
+                <span>{t("Report Light")}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -885,53 +869,53 @@ export default function LandingPage() {
           {/* Tertiary Row: 4 Varied Compact Cards (3 cols each on desktop) */}
           <div className="md:col-span-3 lucid-glass-panel p-6 flex flex-col justify-between space-y-3">
             <div className="space-y-1.5">
-              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">Sanitation</div>
-              <h4 className="font-bold text-sm text-content-primary">Overflowing Waste & Dumping</h4>
+              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">{t("Sanitation")}</div>
+              <h4 className="font-bold text-sm text-content-primary">{t("Overflowing Waste & Dumping")}</h4>
               <p className="text-xs text-content-secondary leading-snug">
-                Municipal trash container spillover and bulk debris blocking alleys.
+                {t("Municipal trash container spillover and bulk debris blocking alleys.")}
               </p>
             </div>
             <Link href="/report?category=trash" className="text-xs font-bold text-[#b61825] hover:underline flex items-center gap-1">
-              <span>Report Waste →</span>
+              <span>{t("Report Waste →")}</span>
             </Link>
           </div>
 
           <div className="md:col-span-3 lucid-glass-panel p-6 flex flex-col justify-between space-y-3">
             <div className="space-y-1.5">
-              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">ADA Accessibility</div>
-              <h4 className="font-bold text-sm text-content-primary">Damaged Sidewalks & Curb Ramps</h4>
+              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">{t("ADA Accessibility")}</div>
+              <h4 className="font-bold text-sm text-content-primary">{t("Damaged Sidewalks & Curb Ramps")}</h4>
               <p className="text-xs text-content-secondary leading-snug">
-                Concrete heaves, broken pedestrian curbs, wheelchair ramp obstacles.
+                {t("Concrete heaves, broken pedestrian curbs, wheelchair ramp obstacles.")}
               </p>
             </div>
             <Link href="/report?category=sidewalk" className="text-xs font-bold text-[#b61825] hover:underline flex items-center gap-1">
-              <span>Report Sidewalk →</span>
+              <span>{t("Report Sidewalk →")}</span>
             </Link>
           </div>
 
           <div className="md:col-span-3 lucid-glass-panel p-6 flex flex-col justify-between space-y-3">
             <div className="space-y-1.5">
-              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">Parks & Forestry</div>
-              <h4 className="font-bold text-sm text-content-primary">Fallen Trees & Storm Hazards</h4>
+              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">{t("Parks & Forestry")}</div>
+              <h4 className="font-bold text-sm text-content-primary">{t("Fallen Trees & Storm Hazards")}</h4>
               <p className="text-xs text-content-secondary leading-snug">
-                Fallen branches across utility lines or blocking vehicular traffic.
+                {t("Fallen branches across utility lines or blocking vehicular traffic.")}
               </p>
             </div>
             <Link href="/report?category=tree" className="text-xs font-bold text-[#b61825] hover:underline flex items-center gap-1">
-              <span>Report Tree →</span>
+              <span>{t("Report Tree →")}</span>
             </Link>
           </div>
 
           <div className="md:col-span-3 lucid-glass-panel p-6 flex flex-col justify-between space-y-3">
             <div className="space-y-1.5">
-              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">Urban Care</div>
-              <h4 className="font-bold text-sm text-content-primary">Graffiti & Surface Vandalism</h4>
+              <div className="text-[10px] font-black tracking-wider text-content-muted uppercase">{t("Urban Care")}</div>
+              <h4 className="font-bold text-sm text-content-primary">{t("Graffiti & Surface Vandalism")}</h4>
               <p className="text-xs text-content-secondary leading-snug">
-                Defaced public monuments, road signs, and municipal property.
+                {t("Defaced public monuments, road signs, and municipal property.")}
               </p>
             </div>
             <Link href="/report?category=graffiti" className="text-xs font-bold text-[#b61825] hover:underline flex items-center gap-1">
-              <span>Report Graffiti →</span>
+              <span>{t("Report Graffiti →")}</span>
             </Link>
           </div>
 
@@ -944,43 +928,39 @@ export default function LandingPage() {
       <section className="space-y-6">
         <div className="border-b border-surface-border pb-3 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#b61825]/10 text-[#b61825] text-xs font-bold uppercase tracking-wider mb-2">
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span>Citizen & Operations Guide</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl font-black tracking-[-0.025em] text-content-primary font-display">
-              Frequently Asked Questions
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+              {t("Frequently Asked Questions")}
             </h2>
             <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-              Everything you need to know about AI triage, duplicate handling, and verified repair guarantees.
+              {t("Everything you need to know about AI triage, duplicate handling, and verified repair guarantees.")}
             </p>
           </div>
           <div className="text-xs font-bold text-content-muted">
-            5 Common Inquiries
+            {t("5 Common Inquiries")}
           </div>
         </div>
 
         <div className="space-y-3.5">
           {[
             {
-              q: "How does CivicFix ensure reports don't get lost like traditional 311 tickets?",
-              a: "Every submission receives an immediate HTTP 202 Accepted status and a unique UUID persisted to PostgreSQL. The frontend connects directly to Supabase Realtime via WebSockets, allowing you to watch live state updates as your report transitions from Pending ➔ Processing ➔ Done. Crucially, database triggers prevent any ticket from transitioning to RESOLVED unless city crews upload verified closeout photo evidence."
+              q: t("How does CivicFix ensure reports don't get lost like traditional 311 tickets?"),
+              a: t("Every submission receives an immediate HTTP 202 Accepted status and a unique UUID persisted to PostgreSQL. The frontend connects directly to Supabase Realtime via WebSockets, allowing you to watch live state updates as your report transitions from Pending ➔ Processing ➔ Done. Crucially, database triggers prevent any ticket from transitioning to RESOLVED unless city crews upload verified closeout photo evidence.")
             },
             {
-              q: "What happens if multiple neighbors report the exact same pothole or hazard?",
-              a: "CivicFix executes a PostGIS 100-meter spatial proximity query (ST_DWithin) during ingestion. If an active ticket is already logged nearby, your submission is automatically converted into a community upvote. This boosts the issue's priority score without generating duplicate work orders or confusing road crews."
+              q: t("What happens if multiple neighbors report the exact same pothole or hazard?"),
+              a: t("CivicFix executes a PostGIS 100-meter spatial proximity query (ST_DWithin) during ingestion. If an active ticket is already logged nearby, your submission is automatically converted into a community upvote. This boosts the issue's priority score without generating duplicate work orders or confusing road crews.")
             },
             {
-              q: "How does the AI calculate which street repairs happen first?",
-              a: "CivicFix uses a transparent 5-factor mathematical formula: Priority Score = 0.30×Damage Severity (Gemini Vision) + 0.20×Location Risk (schools, hospitals, bike lanes) + 0.20×Infrastructure Criticality (arterial vs. alley) + 0.15×Community Escalation (upvotes) + 0.15×Traffic Importance (ADT). Every factor is public and inspectable to eliminate back-room bias."
+              q: t("How does the AI calculate which street repairs happen first?"),
+              a: t("CivicFix uses a transparent 5-factor mathematical formula: Priority Score = 0.30×Damage Severity (Gemini Vision) + 0.20×Location Risk (schools, hospitals, bike lanes) + 0.20×Infrastructure Criticality (arterial vs. alley) + 0.15×Community Escalation (upvotes) + 0.15×Traffic Importance (ADT). Every factor is public and inspectable to eliminate back-room bias.")
             },
             {
-              q: "Is my personal identity or home location exposed?",
-              a: "No. EXIF GPS coordinates are extracted on your device before compression. You can toggle 'Approximate Mode' at any time to round your coordinates to ~100 meters. The public city map only presents sanitized records, with citizen PII strictly protected by PostgreSQL Row-Level Security (RLS)."
+              q: t("Is my personal identity or home location exposed?"),
+              a: t("No. EXIF GPS coordinates are extracted on your device before compression. You can toggle 'Approximate Mode' at any time to round your coordinates to ~100 meters. The public city map only presents sanitized records, with citizen PII strictly protected by PostgreSQL Row-Level Security (RLS).")
             },
             {
-              q: "Do I have to install an app from the App Store or Google Play?",
-              a: "No app store download is required. CivicFix is a progressive web platform running directly in any smartphone or desktop browser. It includes an IndexedDB offline queue, so if you take a photo in a transit dead zone or underground parking, your report saves locally and uploads automatically once reconnected."
+              q: t("Do I have to install an app from the App Store or Google Play?"),
+              a: t("No app store download is required. CivicFix is a progressive web platform running directly in any smartphone or desktop browser. It includes an IndexedDB offline queue, so if you take a photo in a transit dead zone or underground parking, your report saves locally and uploads automatically once reconnected.")
             }
           ].map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
@@ -1015,7 +995,9 @@ export default function LandingPage() {
       {/* SECTION 8: FINAL HIGH-CONVERSION CALLOUT & RISK REVERSAL                   */}
       {/* ========================================================================= */}
       <section className="lucid-glass-plate specular-edge p-8 sm:p-14 rounded-[2.5rem] text-left sm:text-center space-y-6 border border-black/[0.06] dark:border-white/[0.08] shadow-card relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-md-red via-md-gold to-md-red" />
+        <div className="absolute top-0 left-0 right-0">
+          <FlagBand height={8} />
+        </div>
         
         {/* Background Radial Glow */}
         <div 
@@ -1027,18 +1009,14 @@ export default function LandingPage() {
         />
 
         <div className="space-y-3 max-w-2xl sm:mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffc72c]/20 text-[#6f5400] text-xs font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Zero Install · 100% Free & Open-Source</span>
-          </div>
 
-          <h3 className="text-2xl sm:text-4xl font-black text-content-primary font-display tracking-tight leading-tight">
-            Spot a Hazard on Your Block? <br className="hidden sm:inline" />
-            <span className="text-[#b61825]">Report It in Under 30 Seconds.</span>
+          <h3 className="text-4xl sm:text-5xl font-extrabold text-content-primary font-display tracking-[-0.005em] leading-[1.02]">
+            {t("Spot a Hazard on Your Block?")}{' '}<br className="hidden sm:inline" />
+            <span className="text-[#b61825]">{t("Report It in Under 30 Seconds.")}</span>
           </h3>
 
           <p className="text-sm sm:text-base text-content-secondary leading-relaxed">
-            No endless paperwork or 45-minute phone holds. Snap a photo and let our AI engine classify severity, eliminate duplicates, and dispatch municipal road crews.
+            {t("No endless paperwork or 45-minute phone holds. Snap a photo and let our AI engine classify severity, eliminate duplicates, and dispatch municipal road crews.")}
           </p>
         </div>
 
@@ -1049,7 +1027,7 @@ export default function LandingPage() {
             className="inline-flex items-center justify-center gap-2.5 min-h-[50px] px-8 py-3.5 rounded-2xl btn-md-red text-white text-sm font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             <Camera className="w-4 h-4 text-white" />
-            <span>Submit Infrastructure Hazard</span>
+            <span>{t("Submit Infrastructure Hazard")}</span>
           </Link>
 
           <Link
@@ -1057,23 +1035,23 @@ export default function LandingPage() {
             className="inline-flex items-center justify-center gap-2.5 min-h-[50px] px-8 py-3.5 rounded-2xl btn-md-gold text-md-black text-sm font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
           >
             <MapPin className="w-4 h-4 text-md-black" />
-            <span>Explore Live City Radar</span>
+            <span>{t("Explore Live City Radar")}</span>
           </Link>
         </div>
 
         {/* Risk Reversals / Trust Pillars */}
         <div className="pt-6 border-t border-black/[0.06] dark:border-white/[0.08] flex flex-wrap items-center justify-center gap-6 text-xs text-content-muted font-semibold">
           <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            No app store download required
+            <CheckCircle2 className="w-4 h-4 text-content-primary" />
+            {t("No app store download required")}
           </span>
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#ffc72c]" />
-            PostGIS spatial deduplication
+            {t("PostGIS spatial deduplication")}
           </span>
           <span className="flex items-center gap-1.5">
             <FileCheck2 className="w-4 h-4 text-[#b61825]" />
-            Mandatory photo verification proofs
+            {t("Mandatory photo verification proofs")}
           </span>
         </div>
       </section>

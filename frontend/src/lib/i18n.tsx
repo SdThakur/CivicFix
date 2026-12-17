@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
+import { ES } from '@/locales/es';
 
 export type Language = 'en' | 'es';
 
@@ -65,6 +66,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       const stored = localStorage.getItem('civicfix_lang') as Language;
       if (stored === 'en' || stored === 'es') {
         setLangState(stored);
+        document.documentElement.lang = stored;
       }
     } catch {}
   }, []);
@@ -77,12 +79,21 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   };
 
-  const t = (key: string): string => {
-    if (DICTIONARY[key]) {
-      return DICTIONARY[key][lang] || DICTIONARY[key].en;
-    }
-    return key;
-  };
+  /**
+   * Translate a string. Accepts either a dictionary key ('nav.home') or the
+   * English text itself; English text is looked up in the Spanish catalog
+   * (src/locales/es.ts) and falls back to the English when no entry exists.
+   */
+  const t = useCallback(
+    (key: string): string => {
+      if (!key) return key;
+      const entry = DICTIONARY[key];
+      if (entry) return entry[lang] || entry.en;
+      if (lang === 'es') return ES[key] ?? key;
+      return key;
+    },
+    [lang],
+  );
 
   return (
     <I18nContext.Provider value={{ lang, setLang, t }}>

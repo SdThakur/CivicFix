@@ -1,12 +1,37 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Sun, Moon, Sliders } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 export default function TranslucencyPicker() {
+  const { t } = useI18n();
   const [translucency, setTranslucency] = useState<'clear' | 'regular' | 'frosted'>('regular');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  // Close when the user clicks or taps outside the popover, or presses Escape.
+  // Choosing a theme or glass level inside it keeps it open.
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
 
   useEffect(() => {
     const savedTrans = localStorage.getItem('civicfix_translucency') as any;
@@ -49,20 +74,24 @@ export default function TranslucencyPicker() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={rootRef}>
       <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => setOpen(!open)}
-        title="Display & Translucency Preferences"
+        title={t("Display & Translucency Preferences")}
         className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl text-content-secondary hover:text-content-primary hover:bg-neutral-black-06 active:scale-95 transition-all flex items-center justify-center"
-        aria-label="Settings"
+        aria-label={t("Settings")}
       >
         <Sliders className="w-4 h-4" />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-64 p-3 rounded-2xl liquid-glass-surface specular-edge shadow-floating border border-surface-border space-y-3 animate-in fade-in zoom-in-95 duration-fast">
+        <div role="dialog" aria-label={t("Display & Translucency Preferences")} className="absolute right-0 top-12 z-50 w-64 p-3 rounded-2xl liquid-glass-surface specular-edge shadow-floating border border-surface-border space-y-3 animate-in fade-in zoom-in-95 duration-fast">
           <div className="flex items-center justify-between pb-2 border-b border-surface-border">
-            <span className="text-xs font-bold text-content-primary">Theme & Glass</span>
+            <span className="text-xs font-bold text-content-primary">{t("Theme & Glass")}</span>
             <button
               onClick={toggleTheme}
               className="px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 bg-neutral-black-06 hover:bg-neutral-black-12 text-content-primary transition-colors"
@@ -70,12 +99,12 @@ export default function TranslucencyPicker() {
               {theme === 'light' ? (
                 <>
                   <Moon className="w-3.5 h-3.5 text-md-black" />
-                  Dark
+                  {t("Dark")}
                 </>
               ) : (
                 <>
                   <Sun className="w-3.5 h-3.5 text-md-gold" />
-                  Light
+                  {t("Light")}
                 </>
               )}
             </button>
@@ -83,7 +112,7 @@ export default function TranslucencyPicker() {
 
           <div>
             <label className="text-[11px] font-bold text-content-secondary uppercase tracking-wider block mb-1.5">
-              Glass Translucency
+              {t("Glass Translucency")}
             </label>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-neutral-black-06">
               {(['clear', 'regular', 'frosted'] as const).map((mode) => (
@@ -96,7 +125,7 @@ export default function TranslucencyPicker() {
                       : 'text-content-secondary hover:text-content-primary'
                   }`}
                 >
-                  {mode}
+                  {t(mode === 'clear' ? 'Clear' : mode === 'regular' ? 'Regular' : 'Frosted')}
                 </button>
               ))}
             </div>

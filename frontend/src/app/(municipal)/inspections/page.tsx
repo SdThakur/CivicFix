@@ -14,8 +14,10 @@ import {
   Loader2
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 
 export default function InspectionsPage() {
+  const { t } = useI18n();
   const [inspections, setInspections] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +57,7 @@ export default function InspectionsPage() {
       setInspections(res.data || []);
     } catch (err) {
       console.error(err);
-      setError('Failed to fetch inspections.');
+      setError(t("Failed to fetch inspections."));
     } finally {
       setLoading(false);
     }
@@ -95,7 +97,7 @@ export default function InspectionsPage() {
       fetchInspections();
     } catch (err) {
       console.error(err);
-      alert('Failed to schedule inspection. Please ensure issue or service request ID is valid.');
+      alert(t("Failed to schedule inspection. Please ensure issue or service request ID is valid."));
     } finally {
       setSubmitting(false);
     }
@@ -103,10 +105,10 @@ export default function InspectionsPage() {
 
   const getStatusColor = (status: string) => {
     switch(status) {
-      case 'SCHEDULED': return 'bg-blue-500/20 text-blue-400 border-blue-500/30';
-      case 'IN_PROGRESS': return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
-      case 'COMPLETED': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-      default: return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+      case 'SCHEDULED': return 'bg-md-gold-subtle text-content-primary border-status-warning-border';
+      case 'IN_PROGRESS': return 'bg-md-gold-subtle text-content-primary border-status-warning-border';
+      case 'COMPLETED': return 'bg-neutral-black-06 text-content-primary border-surface-border-strong';
+      default: return 'bg-surface-card-muted text-content-secondary border-surface-border-strong';
     }
   };
 
@@ -114,14 +116,14 @@ export default function InspectionsPage() {
     <div className="space-y-6 py-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Infrastructure Inspections</h1>
-          <p className="text-slate-400 text-sm mt-1">Manage physical verification of reported issues</p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-content-primary leading-[1.02]">{t("Infrastructure Inspections")}</h1>
+          <p className="text-content-secondary text-sm mt-1">{t("Manage physical verification of reported issues")}</p>
         </div>
         <button 
           onClick={() => setIsScheduleOpen(true)}
-          className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold transition-colors flex items-center gap-2 text-sm shadow-lg shadow-blue-600/20"
+          className="min-h-touch shrink-0 whitespace-nowrap px-4 py-2 bg-action-primary hover:bg-action-primary-hover text-white rounded-xl font-semibold transition-colors flex items-center gap-2 text-sm shadow-lg"
         >
-          <ClipboardCheck className="w-4 h-4" /> + Schedule Inspection
+          <ClipboardCheck className="w-4 h-4" /> {t("Schedule Inspection")}
         </button>
       </div>
 
@@ -133,8 +135,8 @@ export default function InspectionsPage() {
             onClick={() => setStatusFilter(status)}
             className={`px-4 py-1.5 rounded-full text-xs font-semibold border ${
               statusFilter === status 
-                ? 'bg-blue-600 text-white border-blue-500' 
-                : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700'
+                ? 'bg-md-gold text-md-black border-md-black font-bold' 
+                : 'bg-surface-card-subtle text-content-secondary border-surface-border-strong hover:bg-surface-card-hover'
             }`}
           >
             {status.replace('_', ' ')}
@@ -143,51 +145,51 @@ export default function InspectionsPage() {
       </div>
 
       {/* Table */}
-      <div className="glass-panel border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="glass-panel border border-surface-border rounded-2xl overflow-hidden">
         {error && (
-          <div className="flex items-center justify-between p-4 bg-rose-500/10 border-b border-rose-500/30 text-rose-400 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-md-red-subtle border-b border-status-danger-border text-md-red text-sm">
             <div className="flex items-center gap-3">
               <AlertTriangle className="w-5 h-5 flex-shrink-0" />
               <span>{error}</span>
             </div>
             <button 
               onClick={fetchInspections} 
-              className="px-3 py-1.5 text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 rounded-lg transition-colors"
+              className="px-3 py-1.5 text-xs font-semibold bg-md-red-subtle hover:bg-md-red-subtle rounded-lg transition-colors"
             >
-              Try Again
+              {t("Try Again")}
             </button>
           </div>
         )}
         {loading ? (
-          <div className="p-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-blue-500" /></div>
+          <div className="p-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-content-primary" /></div>
         ) : inspections.length === 0 ? (
-          <div className="p-12 text-center text-slate-500">No inspections found matching criteria.</div>
+          <div className="p-12 text-center text-content-muted">{t("No inspections found matching criteria.")}</div>
         ) : (
           <>
             <div className="hidden md:block">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-900/50 text-slate-400 border-b border-slate-800">
+                <thead className="bg-surface-card text-content-secondary border-b border-surface-border">
                   <tr>
-                    <th className="p-4 font-semibold">Inspection No.</th>
-                    <th className="p-4 font-semibold">Issue Title</th>
-                    <th className="p-4 font-semibold">Inspector</th>
-                    <th className="p-4 font-semibold">Status</th>
-                    <th className="p-4 font-semibold">Scheduled</th>
-                    <th className="p-4 font-semibold text-right">Actions</th>
+                    <th className="p-4 font-semibold">{t("Inspection No.")}</th>
+                    <th className="p-4 font-semibold">{t("Issue Title")}</th>
+                    <th className="p-4 font-semibold">{t("Inspector")}</th>
+                    <th className="p-4 font-semibold">{t("Status")}</th>
+                    <th className="p-4 font-semibold">{t("Scheduled")}</th>
+                    <th className="p-4 font-semibold text-right">{t("Actions")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/50">
+                <tbody className="divide-y divide-surface-border">
                   {inspections.map((ins: any) => (
-                    <tr key={ins.id} className="hover:bg-slate-800/20 transition-colors">
-                      <td className="p-4 text-white font-medium">{ins.inspection_number}</td>
-                      <td className="p-4 text-slate-300">Issue #{ins.issue_id}</td>
-                      <td className="p-4 text-slate-400">{ins.inspector_name || 'Unassigned'}</td>
+                    <tr key={ins.id} className="hover:bg-surface-card-hover transition-colors">
+                      <td className="p-4 text-content-primary font-medium">{ins.inspection_number}</td>
+                      <td className="p-4 text-content-primary">{t("Issue #")}{ins.issue_id}</td>
+                      <td className="p-4 text-content-secondary">{ins.inspector_name || t("Unassigned")}</td>
                       <td className="p-4">
                         <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border uppercase tracking-wider ${getStatusColor(ins.status)}`}>
                           {ins.status}
                         </span>
                       </td>
-                      <td className="p-4 text-slate-400">
+                      <td className="p-4 text-content-secondary">
                         {ins.scheduled_at ? new Date(ins.scheduled_at).toLocaleDateString() : 'N/A'}
                       </td>
                       <td className="p-4 text-right">
@@ -196,9 +198,9 @@ export default function InspectionsPage() {
                             setSelectedInspection(ins);
                             setFormData(prev => ({ ...prev, inspection_notes: ins.notes || '' }));
                           }}
-                          className="text-blue-400 hover:text-blue-300 font-semibold flex items-center justify-end gap-1 w-full"
+                          className="text-content-primary hover:text-content-primary font-semibold flex items-center justify-end gap-1 w-full"
                         >
-                          View <ChevronRight className="w-4 h-4" />
+                          {t("View")}{' '}<ChevronRight className="w-4 h-4" />
                         </button>
                       </td>
                     </tr>
@@ -208,13 +210,13 @@ export default function InspectionsPage() {
             </div>
 
             {/* Mobile Stacked Cards */}
-            <div className="block md:hidden space-y-3 p-4 bg-slate-950">
+            <div className="block md:hidden space-y-3 p-4 bg-surface-card">
               {inspections.map((ins: any) => (
-                <div key={ins.id} className="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                <div key={ins.id} className="p-4 rounded-xl bg-surface-card border border-surface-border space-y-3">
                   <div className="flex justify-between items-start gap-2">
                     <div>
-                      <div className="text-xs font-bold text-slate-400 mb-1">{ins.inspection_number}</div>
-                      <h3 className="text-sm font-semibold text-white">Issue #{ins.issue_id}</h3>
+                      <div className="text-xs font-bold text-content-secondary mb-1">{ins.inspection_number}</div>
+                      <h3 className="text-base font-semibold text-content-primary">{t("Issue #")}{ins.issue_id}</h3>
                     </div>
                     <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${getStatusColor(ins.status)}`}>
                       {ins.status}
@@ -223,12 +225,12 @@ export default function InspectionsPage() {
                   
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500 font-medium">Inspector</span>
-                      <span className="text-slate-300">{ins.inspector_name || 'Unassigned'}</span>
+                      <span className="text-content-muted font-medium">{t("Inspector")}</span>
+                      <span className="text-content-primary">{ins.inspector_name || t("Unassigned")}</span>
                     </div>
                     <div className="flex flex-col gap-1">
-                      <span className="text-slate-500 font-medium">Scheduled</span>
-                      <span className="text-slate-300">
+                      <span className="text-content-muted font-medium">{t("Scheduled")}</span>
+                      <span className="text-content-primary">
                         {ins.scheduled_at ? new Date(ins.scheduled_at).toLocaleDateString() : 'N/A'}
                       </span>
                     </div>
@@ -239,9 +241,9 @@ export default function InspectionsPage() {
                       setSelectedInspection(ins);
                       setFormData(prev => ({ ...prev, inspection_notes: ins.notes || '' }));
                     }}
-                    className="w-full mt-2 py-2 text-center text-blue-400 hover:text-blue-300 text-sm font-semibold border border-slate-800 rounded-lg bg-slate-800/50"
+                    className="w-full mt-2 py-2 text-center text-content-primary hover:text-content-primary text-sm font-semibold border border-surface-border rounded-lg bg-surface-card-subtle"
                   >
-                    View Details
+                    {t("View Details")}
                   </button>
                 </div>
               ))}
@@ -252,148 +254,148 @@ export default function InspectionsPage() {
 
       {/* Complete Inspection Detail Modal */}
       {selectedInspection && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full md:max-w-2xl bg-slate-900 border-l border-slate-800 h-full overflow-y-auto p-6 shadow-2xl animate-in slide-in-from-right">
+        <div className="fixed inset-0 z-50 flex justify-end bg-neutral-black-40 backdrop-blur-sm">
+          <div className="w-full md:max-w-2xl bg-surface-card border-l border-surface-border h-full overflow-y-auto p-6 shadow-2xl animate-in slide-in-from-right">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-white">Complete Inspection</h2>
-              <button onClick={() => setSelectedInspection(null)} className="p-2 text-slate-400 hover:text-white rounded-full hover:bg-slate-800">
+              <h2 className="text-2xl font-bold text-content-primary">{t("Complete Inspection")}</h2>
+              <button onClick={() => setSelectedInspection(null)} className="p-2 text-content-secondary hover:text-content-primary rounded-full hover:bg-surface-card-hover">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1 p-4 rounded-xl bg-blue-900/10 border border-blue-500/20 space-y-2">
-                  <div className="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-1">
-                    <AlertTriangle className="w-3.5 h-3.5" /> AI Recommendation
+                <div className="flex-1 p-4 rounded-xl bg-md-gold-subtle border border-status-warning-border space-y-2">
+                  <div className="text-xs font-bold text-content-primary uppercase tracking-wider flex items-center gap-1">
+                    <AlertTriangle className="w-3.5 h-3.5" /> {t("AI Recommendation")}
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="text-slate-400">Category: <span className="text-white">Pothole</span></div>
-                    <div className="text-slate-400">Severity: <span className="text-amber-400">MEDIUM</span></div>
-                    <div className="text-slate-400 col-span-2">Priority Score: <span className="text-white">72/100</span></div>
+                    <div className="text-content-secondary">{t("Category:")}{' '}<span className="text-content-primary">{t("Pothole")}</span></div>
+                    <div className="text-content-secondary">{t("Severity:")}{' '}<span className="text-content-primary">{t("MEDIUM")}</span></div>
+                    <div className="text-content-secondary col-span-2">{t("Priority Score:")}{' '}<span className="text-content-primary">72/100</span></div>
                   </div>
                 </div>
               </div>
 
               <form onSubmit={handleComplete} className="space-y-4">
-                <div className="text-xs font-bold text-slate-400 uppercase tracking-wider border-b border-slate-800 pb-2">
-                  Inspector's Official Finding
+                <div className="text-xs font-bold text-content-secondary uppercase tracking-wider border-b border-surface-border pb-2">
+                  {t("Inspector's Official Finding")}
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Confirmed Severity</label>
+                    <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Confirmed Severity")}</label>
                     <select 
                       value={formData.confirmed_severity} 
                       onChange={(e) => setFormData({...formData, confirmed_severity: e.target.value})}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm"
+                      className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm"
                     >
-                      <option value="LOW">LOW</option>
-                      <option value="MEDIUM">MEDIUM</option>
-                      <option value="HIGH">HIGH</option>
-                      <option value="CRITICAL">CRITICAL</option>
+                      <option value="LOW">{t("LOW")}</option>
+                      <option value="MEDIUM">{t("MEDIUM")}</option>
+                      <option value="HIGH">{t("HIGH")}</option>
+                      <option value="CRITICAL">{t("CRITICAL")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Safety Risk</label>
+                    <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Safety Risk")}</label>
                     <select 
                       value={formData.safety_risk} 
                       onChange={(e) => setFormData({...formData, safety_risk: e.target.value})}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm"
+                      className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm"
                     >
-                      <option value="LOW">LOW</option>
-                      <option value="MODERATE">MODERATE</option>
-                      <option value="HIGH">HIGH</option>
-                      <option value="IMMINENT">IMMINENT</option>
+                      <option value="LOW">{t("LOW")}</option>
+                      <option value="MODERATE">{t("MODERATE")}</option>
+                      <option value="HIGH">{t("HIGH")}</option>
+                      <option value="IMMINENT">{t("IMMINENT")}</option>
                     </select>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Lanes Affected</label>
+                    <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Lanes Affected")}</label>
                     <input 
                       type="number" min="0" 
                       value={formData.lanes_affected} 
                       onChange={(e) => setFormData({...formData, lanes_affected: parseInt(e.target.value)})}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm" 
+                      className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm" 
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Est Area (sqm)</label>
+                    <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Est Area (sqm)")}</label>
                     <input 
                       type="number" min="0" step="0.1" 
                       value={formData.estimated_area_sqm} 
                       onChange={(e) => setFormData({...formData, estimated_area_sqm: parseFloat(e.target.value)})}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm" 
+                      className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm" 
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Road Condition Rating (1-10)</label>
+                  <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Road Condition Rating (1-10)")}</label>
                   <input 
                     type="range" min="1" max="10" 
                     value={formData.road_condition_rating} 
                     onChange={(e) => setFormData({...formData, road_condition_rating: parseInt(e.target.value)})}
                     className="w-full accent-blue-500" 
                   />
-                  <div className="text-right text-xs text-slate-400 mt-1">{formData.road_condition_rating}/10</div>
+                  <div className="text-right text-xs text-content-secondary mt-1">{formData.road_condition_rating}/10</div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Recommended Repair</label>
+                    <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Recommended Repair")}</label>
                     <select 
                       value={formData.recommended_repair} 
                       onChange={(e) => setFormData({...formData, recommended_repair: e.target.value})}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm"
+                      className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm"
                     >
-                      <option value="PATCH">COLD PATCH</option>
-                      <option value="MILL_AND_FILL">MILL AND FILL</option>
-                      <option value="FULL_DEPTH">FULL DEPTH REPAIR</option>
-                      <option value="REPLACE">REPLACE</option>
+                      <option value="PATCH">{t("COLD PATCH")}</option>
+                      <option value="MILL_AND_FILL">{t("MILL AND FILL")}</option>
+                      <option value="FULL_DEPTH">{t("FULL DEPTH REPAIR")}</option>
+                      <option value="REPLACE">{t("REPLACE")}</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-400 mb-1">Est Hours</label>
+                    <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Est Hours")}</label>
                     <input 
                       type="number" min="0" 
                       value={formData.estimated_repair_hours} 
                       onChange={(e) => setFormData({...formData, estimated_repair_hours: parseInt(e.target.value)})}
-                      className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm" 
+                      className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm" 
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                <div className="flex items-center gap-2 mt-4 p-3 rounded-lg bg-md-red-subtle border border-status-danger-border">
                   <input 
                     type="checkbox" id="emergency"
                     checked={formData.is_emergency}
                     onChange={(e) => setFormData({...formData, is_emergency: e.target.checked})}
-                    className="w-4 h-4 rounded bg-slate-800 border-slate-600 text-rose-500 focus:ring-rose-500 focus:ring-offset-slate-900" 
+                    className="w-4 h-4 rounded bg-surface-card-subtle border-surface-border-strong text-md-red focus:ring-md-gold focus:ring-offset-slate-900" 
                   />
-                  <label htmlFor="emergency" className="text-sm font-bold text-rose-400">Mark as Emergency Hazard</label>
+                  <label htmlFor="emergency" className="text-sm font-bold text-md-red">{t("Mark as Emergency Hazard")}</label>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Inspection Notes</label>
+                  <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Inspection Notes")}</label>
                   <textarea 
                     rows={4}
                     value={formData.inspection_notes}
                     onChange={(e) => setFormData({...formData, inspection_notes: e.target.value})}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-white text-sm resize-none"
-                    placeholder="Enter detailed findings..."
+                    className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-lg p-2.5 text-content-primary text-sm resize-none"
+                    placeholder={t("Enter detailed findings...")}
                   />
                 </div>
 
-                <div className="pt-4 flex justify-end gap-3 border-t border-slate-800">
-                  <button type="button" onClick={() => setSelectedInspection(null)} className="px-4 py-2 text-sm font-semibold text-slate-300 hover:text-white">
-                    Cancel
+                <div className="pt-4 flex justify-end gap-3 border-t border-surface-border">
+                  <button type="button" onClick={() => setSelectedInspection(null)} className="px-4 py-2 text-sm font-semibold text-content-primary hover:text-content-primary">
+                    {t("Cancel")}
                   </button>
-                  <button type="submit" disabled={submitting} className="px-6 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2">
+                  <button type="submit" disabled={submitting} className="px-6 py-2 bg-md-black hover:bg-neutral-black-88 text-white text-sm font-semibold rounded-xl transition-colors flex items-center gap-2">
                     {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-                    Mark Complete
+                    {t("Mark Complete")}
                   </button>
                 </div>
               </form>
@@ -404,16 +406,16 @@ export default function InspectionsPage() {
 
       {/* Schedule Inspection Modal */}
       {isScheduleOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6 animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-black-40 backdrop-blur-sm">
+          <div className="w-full max-w-lg bg-surface-card border border-surface-border rounded-2xl p-6 shadow-2xl space-y-6 animate-in zoom-in-95">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <ClipboardCheck className="w-5 h-5 text-blue-400" />
-                <h2 className="text-xl font-bold text-white">Schedule New Inspection</h2>
+                <ClipboardCheck className="w-5 h-5 text-content-primary" />
+                <h2 className="text-xl font-bold text-content-primary">{t("Schedule New Inspection")}</h2>
               </div>
               <button 
                 onClick={() => setIsScheduleOpen(false)}
-                className="p-1 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+                className="p-1 text-content-secondary hover:text-content-primary rounded-lg hover:bg-surface-card-hover"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -422,63 +424,63 @@ export default function InspectionsPage() {
             <form onSubmit={handleScheduleSubmit} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Issue ID</label>
+                  <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Issue ID")}</label>
                   <input
                     type="number"
                     placeholder="e.g. 1"
                     value={scheduleData.issue_id}
                     onChange={(e) => setScheduleData({ ...scheduleData, issue_id: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-xl p-3 text-content-primary text-sm focus:ring-2 focus:ring-md-gold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Service Request ID</label>
+                  <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Service Request ID")}</label>
                   <input
                     type="number"
                     placeholder="e.g. 1"
                     value={scheduleData.service_request_id}
                     onChange={(e) => setScheduleData({ ...scheduleData, service_request_id: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-xl p-3 text-content-primary text-sm focus:ring-2 focus:ring-md-gold outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Scheduled Date & Time</label>
+                <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Scheduled Date & Time")}</label>
                 <input
                   type="datetime-local"
                   value={scheduleData.scheduled_at}
                   onChange={(e) => setScheduleData({ ...scheduleData, scheduled_at: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-xl p-3 text-content-primary text-sm focus:ring-2 focus:ring-md-gold outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Dispatch / Inspector Notes</label>
+                <label className="block text-xs font-semibold text-content-secondary mb-1">{t("Dispatch / Inspector Notes")}</label>
                 <textarea
                   rows={3}
-                  placeholder="Notes for field inspector..."
+                  placeholder={t("Notes for field inspector...")}
                   value={scheduleData.notes}
                   onChange={(e) => setScheduleData({ ...scheduleData, notes: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm resize-none focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full bg-surface-card-subtle border border-surface-border-strong rounded-xl p-3 text-content-primary text-sm resize-none focus:ring-2 focus:ring-md-gold outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-3 pt-4 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-4 border-t border-surface-border">
                 <button
                   type="button"
                   onClick={() => setIsScheduleOpen(false)}
-                  className="px-4 py-2 text-sm font-semibold text-slate-400 hover:text-white"
+                  className="px-4 py-2 text-sm font-semibold text-content-secondary hover:text-content-primary"
                 >
-                  Cancel
+                  {t("Cancel")}
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm rounded-xl transition-colors flex items-center gap-2"
+                  className="px-6 py-2.5 bg-action-primary hover:bg-action-primary-hover text-white font-semibold text-sm rounded-xl transition-colors flex items-center gap-2"
                 >
                   {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ClipboardCheck className="w-4 h-4" />}
-                  Create Schedule
+                  {t("Create Schedule")}
                 </button>
               </div>
             </form>
