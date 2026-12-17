@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Crosshair, Loader2, Navigation, Search, MapPin, ZoomIn } from 'lucide-react';
 import { loadGoogleMaps, isGoogleMapsConfigured } from '@/lib/googleMaps';
 import type { Issue } from '@/types';
+import { useI18n } from '@/lib/i18n';
 
 declare const google: any;
 
@@ -17,35 +18,41 @@ interface GoogleMapViewProps {
   className?: string;
 }
 
-// Maryland Light Civic Map Styles (Clean, daylight readability, minimal POIs)
+/** Escape text placed into the Google Maps info-window HTML (titles and addresses are user input). */
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+}
+
+// Maryland light map: Chesapeake Bay water (DESIGN.md §1b), warm land, minimal POIs
 const LIGHT_MAP_STYLES: any[] = [
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#e8edf5' }] },
-  { featureType: 'landscape', elementType: 'geometry', stylers: [{ color: '#f8fafc' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#e6eef6' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#1f4e79' }] },
+  { featureType: 'landscape', elementType: 'geometry', stylers: [{ color: '#fbf9f3' }] },
   { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#ffffff' }] },
   { featureType: 'road.arterial', elementType: 'geometry', stylers: [{ color: '#ffffff' }, { weight: 1.5 }] },
   { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#fff3c4' }, { weight: 2 }] },
   { featureType: 'poi', stylers: [{ visibility: 'off' }] }, // minimal POI labels to avoid clutter
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#edf5ee' }, { visibility: 'simplified' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#f0eee8' }, { visibility: 'simplified' }] },
   { featureType: 'transit', stylers: [{ visibility: 'simplified' }] },
   { featureType: 'administrative', elementType: 'labels.text.fill', stylers: [{ color: '#0b0b0c' }] },
   { featureType: 'administrative.neighborhood', stylers: [{ visibility: 'simplified' }] },
 ];
 
-// Maryland Dark Civic Map Styles (Deep night contrast, minimal POIs)
+// Maryland dark map: "Bay at night" navy, gold highways, minimal POIs
 const DARK_MAP_STYLES: any[] = [
-  { elementType: 'geometry', stylers: [{ color: '#0b0b0c' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#0b0b0c' }] },
+  { elementType: 'geometry', stylers: [{ color: '#0c1824' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#08111b' }] },
   { elementType: 'labels.text.fill', stylers: [{ color: '#e2e8f0' }] },
   { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#f8fafc' }] },
   { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#131a14' }, { visibility: 'simplified' }] },
-  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1e1e24' }] },
-  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#2b2b32' }] },
+  { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#101d2b' }, { visibility: 'simplified' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#1a2c40' }] },
+  { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#20344b' }] },
   { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#3d3014' }] },
   { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#ffc72c' }, { weight: 0.5 }] },
-  { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#18181b' }] },
-  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#10141a' }] },
-  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#94a3b8' }] },
+  { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#142435' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#13283d' }] },
+  { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#7fa8d1' }] },
 ];
 
 export default function GoogleMapView({
@@ -57,6 +64,7 @@ export default function GoogleMapView({
   compact = false,
   className,
 }: GoogleMapViewProps) {
+  const { t } = useI18n();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mapRef = useRef<any>(null);
@@ -85,10 +93,9 @@ export default function GoogleMapView({
       .then((googleInstance) => {
         if (!isMounted || !mapContainerRef.current) return;
 
-        const isDarkMode = typeof window !== 'undefined' && (
-          document.documentElement.classList.contains('dark') ||
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-        );
+        // The app's theme toggle sets data-theme="dark" on <html>.
+        const isDarkMode = typeof window !== 'undefined' &&
+          document.documentElement.getAttribute('data-theme') === 'dark';
 
         const defaultCenter = initialCenter || { lat: 39.0458, lng: -76.6413 }; // Maryland / Annapolis default
         const initZoom = compact ? 12 : 13;
@@ -352,7 +359,7 @@ export default function GoogleMapView({
       const marker = new (window as any).google.maps.Marker({
         position: pos,
         map: targetMap,
-        title: `${issue.title} (${isResolved ? 'Resolved' : isUrgent ? 'Critical' : 'Active'})`,
+        title: `${t(issue.title)} (${isResolved ? t('Resolved') : isUrgent ? t('Critical') : t('Active')})`,
         icon: svgPin,
         zIndex: isSelected ? 100 : isUrgent ? 50 : 10,
         animation: isSelected ? (window as any).google.maps.Animation.BOUNCE : undefined,
@@ -362,23 +369,23 @@ export default function GoogleMapView({
         onSelectIssue(issue);
 
         const statusBadgeHtml = isResolved
-          ? '<span style="font-size: 10px; font-weight: 800; background: #0b0b0c; color: #ffffff; padding: 2px 8px; border-radius: 9999px;">✓ RESOLVED</span>'
+          ? '<span style="font-size: 10px; font-weight: 800; background: #0b0b0c; color: #ffffff; padding: 2px 8px; border-radius: 9999px;">✓ ' + escapeHtml(t('Resolved').toUpperCase()) + '</span>'
           : isUrgent
-          ? '<span style="font-size: 10px; font-weight: 800; background: #e03a3e; color: #ffffff; padding: 2px 8px; border-radius: 9999px;">▲ CRITICAL</span>'
-          : '<span style="font-size: 10px; font-weight: 800; background: #ffc72c; color: #0b0b0c; padding: 2px 8px; border-radius: 9999px;">◑ IN PROGRESS</span>';
+          ? '<span style="font-size: 10px; font-weight: 800; background: #e03a3e; color: #ffffff; padding: 2px 8px; border-radius: 9999px;">▲ ' + escapeHtml(t('Critical').toUpperCase()) + '</span>'
+          : '<span style="font-size: 10px; font-weight: 800; background: #ffc72c; color: #0b0b0c; padding: 2px 8px; border-radius: 9999px;">◑ ' + escapeHtml(t('In Progress').toUpperCase()) + '</span>';
 
         const contentString = `
           <div style="font-family: 'Public Sans', sans-serif; padding: 8px; max-width: 260px; color: #0b0b0c;">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
               ${statusBadgeHtml}
               <span style="font-size: 11px; font-weight: 800; color: #0b0b0c;">
-                Score: ${Math.round(issue.priority_score || 50)}/100
+                ${escapeHtml(t('Score'))}: ${Math.round(issue.priority_score || 50)}/100
               </span>
             </div>
-            <h4 style="font-size: 13px; font-weight: 800; margin: 0 0 4px 0; line-height: 1.3;">${issue.title}</h4>
-            <p style="font-size: 11px; color: #475569; margin: 0 0 6px 0;">${issue.location?.address || 'Street Location'}</p>
+            <h4 style="font-size: 13px; font-weight: 800; margin: 0 0 4px 0; line-height: 1.3;">${escapeHtml(t(issue.title))}</h4>
+            <p style="font-size: 11px; color: #475569; margin: 0 0 6px 0;">${escapeHtml(issue.location?.address || t('Street Location'))}</p>
             <div style="font-size: 10px; font-weight: 700; color: #e03a3e; text-transform: uppercase;">
-              ${issue.category || 'General'}
+              ${escapeHtml(t(issue.category || 'General'))}
             </div>
           </div>
         `;
@@ -434,22 +441,22 @@ export default function GoogleMapView({
             <input
               ref={searchInputRef}
               type="text"
-              placeholder="Search address or neighborhood..."
+              placeholder={t("Search address or neighborhood...")}
               className="w-full bg-transparent text-xs font-semibold text-content-primary placeholder:text-content-muted focus:outline-none py-1.5 pr-2"
-              aria-label="Search map location"
+              aria-label={t("Search map location")}
             />
           </div>
         </div>
       )}
 
       {/* Floating GPS Recenter Button (Non-animated blur) */}
-      <div className={`absolute ${compact ? 'top-3 right-3' : 'top-4 right-14'} z-20`}>
+      <div className={`absolute ${compact ? 'top-14 right-3' : 'top-4 right-14'} z-20`}>
         <button
           onClick={handleRecenter}
           disabled={locating}
-          title="Recenter to my location"
+          title={t("Recenter to my location")}
           className="min-h-[40px] min-w-[40px] p-2 rounded-xl liquid-glass-surface specular-edge shadow-floating text-content-primary hover:bg-white/80 active:scale-95 transition-transform flex items-center justify-center border border-surface-border"
-          aria-label="My Location"
+          aria-label={t("My Location")}
         >
           {locating ? (
             <Loader2 className="w-4 h-4 text-md-red animate-spin" />
@@ -461,22 +468,30 @@ export default function GoogleMapView({
 
       {/* Interactive Fallback Geospatial Radar Layer (When Google Maps Key is offline or unverified) */}
       {useFallback ? (
-        <div className="w-full h-full relative overflow-hidden bg-[#fbf9f3] dark:bg-[#141416] p-4 flex flex-col justify-between select-none">
+        <div className="w-full h-full relative overflow-hidden bg-surface-canvas p-4 flex flex-col justify-between select-none">
+          {/* Chesapeake Bay water along the eastern edge (Annapolis sits on the western shore) */}
+          <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M78 0 C 70 18, 82 30, 74 46 S 80 72, 72 100 L 100 100 L 100 0 Z" fill="var(--map-water)" />
+            <path d="M78 0 C 70 18, 82 30, 74 46 S 80 72, 72 100" fill="none" stroke="var(--map-water-edge)" strokeWidth="0.4" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 rotate-90 origin-center text-[10px] font-bold uppercase tracking-[0.3em] text-bay-500 opacity-80 pointer-events-none" aria-hidden="true">
+            {t("Chesapeake Bay")}
+          </span>
           {/* Subtle Geospatial Coordinate Grid */}
           <div 
-            className="absolute inset-0 opacity-20 pointer-events-none"
+            className="absolute inset-0 opacity-[0.12] pointer-events-none"
             style={{
-              backgroundImage: 'linear-gradient(to right, #0b0b0c 1px, transparent 1px), linear-gradient(to bottom, #0b0b0c 1px, transparent 1px)',
+              backgroundImage: 'linear-gradient(to right, var(--text-primary) 1px, transparent 1px), linear-gradient(to bottom, var(--text-primary) 1px, transparent 1px)',
               backgroundSize: '40px 40px',
             }}
           />
 
           {/* Radar Header Pill */}
           <div className="relative z-10 flex items-center justify-between pointer-events-none">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 dark:bg-black/80 backdrop-blur-md border border-black/[0.08] text-[11px] font-bold text-content-primary shadow-xs pointer-events-auto">
-              <span className="w-2 h-2 rounded-full bg-[#10b981] animate-ping" />
-              <span>Civic Radar Mode</span>
-              <span className="text-content-muted tabular-nums">({issues.length} active)</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-card backdrop-blur-md border border-surface-border text-[11px] font-bold text-content-primary shadow-xs pointer-events-auto">
+              <span className="w-2 h-2 rounded-full bg-md-gold animate-ping" />
+              <span>{t("Civic Radar Mode")}</span>
+              <span className="text-content-muted tabular-nums">({issues.length} {t("active)")}</span>
             </div>
           </div>
 
@@ -500,11 +515,11 @@ export default function GoogleMapView({
                   type="button"
                   onClick={() => onSelectIssue(isSelected ? null : issue)}
                   style={{ left: `${xPct}%`, top: `${yPct}%` }}
-                  title={`${issue.title} - ${issue.location?.address || 'Reported Hazard'}`}
+                  title={`${t(issue.title)} - ${issue.location?.address || t("Reported Hazard")}`}
                   className={`absolute -translate-x-1/2 -translate-y-1/2 group transition-all duration-300 focus:outline-none ${
                     isSelected ? 'scale-125 z-30' : 'hover:scale-110 z-20'
                   }`}
-                  aria-label={`View ${issue.title}`}
+                  aria-label={`${t('View on Map')}: ${t(issue.title)}`}
                 >
                   <div className={`p-2 rounded-full shadow-lg border transition-all ${
                     isSelected
@@ -517,7 +532,7 @@ export default function GoogleMapView({
                   </div>
                   {isSelected && (
                     <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-black/90 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow pointer-events-none">
-                      {issue.title}
+                      {t(issue.title)}
                     </div>
                   )}
                 </button>
@@ -527,8 +542,8 @@ export default function GoogleMapView({
 
           {/* Radar Bottom Footer */}
           <div className="relative z-10 flex items-center justify-between text-[11px] text-content-muted font-mono pointer-events-none">
-            <span>Annapolis Metropolitan Zone</span>
-            <span>WGS84 38.9784° N, 76.4922° W</span>
+            <span>{t("Annapolis Metropolitan Zone")}</span>
+            <span>{t("WGS84 38.9784° N, 76.4922° W")}</span>
           </div>
         </div>
       ) : (
@@ -541,7 +556,7 @@ export default function GoogleMapView({
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/70 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-3 p-6 rounded-3xl liquid-glass-surface shadow-floating text-center">
             <Loader2 className="w-8 h-8 text-md-red animate-spin" />
-            <span className="text-sm font-bold text-content-primary">Connecting Google Maps Engine...</span>
+            <span className="text-sm font-bold text-content-primary">{t("Connecting Google Maps Engine...")}</span>
           </div>
         </div>
       )}
@@ -551,7 +566,7 @@ export default function GoogleMapView({
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-white/80 p-6">
           <div className="p-6 rounded-3xl surface-card-solid max-w-md text-center space-y-3">
             <MapPin className="w-8 h-8 text-md-red mx-auto" />
-            <h4 className="font-bold text-sm text-content-primary">Map Engine Notice</h4>
+            <h4 className="font-bold text-sm text-content-primary">{t("Map Engine Notice")}</h4>
             <p className="text-xs text-content-secondary">{error}</p>
           </div>
         </div>

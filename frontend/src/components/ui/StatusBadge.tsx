@@ -4,6 +4,7 @@ import React from 'react';
 import { Circle, CircleDot, CheckCircle2, AlertTriangle, Zap, ShieldAlert, Clock } from 'lucide-react';
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { useI18n } from '@/lib/i18n';
 
 export type CivicStatus =
   | 'SUBMITTED'
@@ -25,6 +26,7 @@ interface StatusBadgeProps {
 }
 
 export default function StatusBadge({ status, priority, size = 'md', className }: StatusBadgeProps) {
+  const { t } = useI18n();
   // If priority is explicitly passed or status looks like priority:
   const isPriority = Boolean(priority) || ['LOW', 'MEDIUM', 'HIGH', 'URGENT', 'CRITICAL'].includes((status || '').toUpperCase());
   const token = (priority || status || 'SUBMITTED').toUpperCase().replace(/\s+/g, '_');
@@ -45,7 +47,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
           )}
         >
           <ShieldAlert className={iconSize} />
-          <span>Urgent</span>
+          <span>{t("Urgent")}</span>
         </span>
       );
     }
@@ -62,7 +64,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
           )}
         >
           <Zap className={iconSize} />
-          <span>High Priority</span>
+          <span>{t("High Priority")}</span>
         </span>
       );
     }
@@ -79,7 +81,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
           )}
         >
           <Clock className={iconSize} />
-          <span>Medium</span>
+          <span>{t("Medium")}</span>
         </span>
       );
     }
@@ -95,7 +97,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
         )}
       >
         <Circle className={iconSize} />
-        <span>Low</span>
+        <span>{t("Low")}</span>
       </span>
     );
   }
@@ -113,7 +115,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
         )}
       >
         <CheckCircle2 className={iconSize} />
-        <span>Resolved</span>
+        <span>{t("Resolved")}</span>
       </span>
     );
   }
@@ -130,7 +132,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
         )}
       >
         <CircleDot className={iconSize} />
-        <span>In Progress</span>
+        <span>{t("In Progress")}</span>
       </span>
     );
   }
@@ -147,7 +149,7 @@ export default function StatusBadge({ status, priority, size = 'md', className }
       )}
     >
       <Circle className={iconSize} />
-      <span>Submitted</span>
+      <span>{t("Submitted")}</span>
     </span>
   );
 }

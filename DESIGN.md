@@ -14,6 +14,10 @@ colors:
   black-subtle: "rgba(11, 11, 12, 0.38)"
   black-border: "rgba(11, 11, 12, 0.08)"
   black-border-strong: "rgba(11, 11, 12, 0.16)"
+  bay-700: "#163A5C"
+  bay-500: "#1F4E79"
+  bay-300: "#6E95BC"
+  bay-100: "#E6EEF6"
   
   # Semantic Mapping
   surface-canvas: "#FFFFFF"
@@ -30,26 +34,31 @@ colors:
   border-glass-outer: "rgba(11, 11, 12, 0.08)"
 typography:
   font-family-sans: "Public Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
-  font-family-display: "Public Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+  font-family-display: "Barlow Condensed, Public Sans, sans-serif"
   font-family-mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+  # Display face: Barlow Condensed (600/700/800), drawn from highway and road-sign
+  # lettering, the world street-hazard reports live in. Used on h1-h3, stat figures
+  # and the wordmark only. Body, UI, labels and small uppercase h3 labels stay in
+  # Public Sans. Condensed sets tighter, so it runs one size step larger than
+  # Public Sans did, with near-zero tracking.
   display:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "3.25rem"
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "4.5rem (2.5rem on phones)"
     fontWeight: 800
-    lineHeight: 1.15
-    letterSpacing: "-0.03em"
+    lineHeight: 0.98
+    letterSpacing: "-0.01em"
   heading-1:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "2.25rem"
-    fontWeight: 750
-    lineHeight: 1.2
-    letterSpacing: "-0.025em"
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "3rem (2.25rem on phones)"
+    fontWeight: 800
+    lineHeight: 1.02
+    letterSpacing: "0em"
   heading-2:
-    fontFamily: "Public Sans, sans-serif"
-    fontSize: "1.5rem"
-    fontWeight: 700
-    lineHeight: 1.3
-    letterSpacing: "-0.015em"
+    fontFamily: "Barlow Condensed, sans-serif"
+    fontSize: "2.25rem (1.875rem on phones)"
+    fontWeight: 800
+    lineHeight: 1.1
+    letterSpacing: "-0.005em"
   body:
     fontFamily: "Public Sans, sans-serif"
     fontSize: "1rem"
@@ -98,7 +107,7 @@ components:
 
 ## 1. Brand Palette & The 60/15/12/13 Distribution Rule
 
-Strictly limited to four hues plus their neutral tints/shades. **No purple, blue, teal, or green anywhere.**
+Four flag hues plus their neutral tints/shades, and **one** restrained place accent: Chesapeake Bay blue (see §1b). **No purple, teal, green, or any other blue.**
 
 ```
 ┌────────────────────────────────────────────────────────┐
@@ -122,6 +131,26 @@ Strictly limited to four hues plus their neutral tints/shades. **No purple, blue
 4. **Red (`#E03A3E`) — ~12% Area**:
    - **STRICT SEMANTIC RULE**: Red is reserved for **Urgency / Critical Priority** and **Primary Action Buttons ("Submit Report") ONLY**.
    - **NEVER** use Red for "Resolved", completed tasks, or positive success states.
+
+### 1b. Chesapeake Bay Accent (~3% Area)
+
+| Token | Hex | Contrast on white | Use |
+| :--- | :--- | :---: | :--- |
+| `bay-700` | `#163A5C` | 11.7:1 | Text on `bay-100` panels |
+| `bay-500` | `#1F4E79` | 8.7:1 | Bay illustrations, chart series, map water labels |
+| `bay-300` | `#6E95BC` | decorative | Shorelines, water edges (never text) |
+| `bay-100` | `#E6EEF6` | — | Map water fill, Bay-themed panels |
+
+- **ALLOWED**: map water and shorelines, Bay/crab/skipjack/lighthouse artwork, data-viz series, the bottom-left "Bay haze" of the backdrop, and dark mode's navy "Bay at night" surfaces.
+- **NEVER**: buttons, call-to-action links, focus rings, or status meaning. Status stays Shape + Icon + Label in black / gold / red (§2).
+- Dark mode lifts the accent to `#7FA8D1` (6.8:1 on the navy card `#101D2B`).
+
+### 1c. Maryland Motifs
+
+- **Heraldry**: the flag's Calvert quarter (six gold/black pales with a counterchanged bend) and Crossland quarter (red/white quartering with a counterchanged cross bottony). Used as the navbar/footer flag band and as the backdrop watermark in the top-left canton at ≤ 6% opacity.
+- **State symbols** (`src/components/maryland/`): Black-eyed Susan (loading, success), Baltimore oriole, blue crab, skipjack, screwpile lighthouse, state outline. Decorative only (`aria-hidden`), drawn with `currentColor`.
+- Motifs disappear under `prefers-contrast: more` and `prefers-reduced-transparency`; animations stop under `prefers-reduced-motion`.
+- **Not an official State site**: never use the Great Seal of Maryland, state agency logos or the maryland.gov look. The footer carries an "independent platform" notice.
 
 ---
 

@@ -19,8 +19,10 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
 import TransparencyCharts from '@/components/analytics/TransparencyCharts';
+import { JurisdictionDirectory } from '@/components/maryland';
 import { usePublicStats, usePublicCategoryStats } from '@/lib/supabase/queries';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { useI18n } from '@/lib/i18n';
 
 // Transparency performance charts
 
@@ -54,6 +56,7 @@ const SLA_DATA = [
 ];
 
 export default function TransparencyPage() {
+  const { t } = useI18n();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -188,14 +191,14 @@ export default function TransparencyPage() {
         
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full liquid-glass-gold text-xs font-bold text-md-black shadow-sm">
           <Building2 className="w-3.5 h-3.5" />
-          <span>Public Transparency & Open Data Portal</span>
+          <span>{t("Public Transparency & Open Data Portal")}</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-content-primary tracking-[-0.03em] font-display">
-          City Infrastructure Transparency
+        <h1 className="text-3xl sm:text-5xl font-black text-content-primary tracking-[-0.005em] font-display">
+          {t("City Infrastructure Transparency")}
         </h1>
         <p className="text-content-secondary text-base max-w-2xl mx-auto leading-relaxed">
-          Open municipal performance metrics, computer vision classifications, and departmental response times updated in real time.
+          {t("Open municipal performance metrics, computer vision classifications, and departmental response times updated in real time.")}
         </p>
       </div>
 
@@ -209,44 +212,44 @@ export default function TransparencyPage() {
           {/* Key Metric Tiles (Lucid Glass Panels) */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
             <div className="lucid-glass-panel p-4 text-center">
-              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">Total Reports</div>
-              <div className="text-2xl font-black text-content-primary font-display tabular-nums">{data?.total_reports || 149}</div>
+              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">{t("Total Reports")}</div>
+              <div className="text-3xl font-extrabold text-content-primary font-display tabular-nums">{data?.total_reports || 149}</div>
             </div>
 
             <div className="lucid-glass-panel p-4 text-center">
-              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">Resolved</div>
-              <div className="text-2xl font-black text-content-primary font-display tabular-nums">{data?.resolved_reports || 133}</div>
+              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">{t("Resolved")}</div>
+              <div className="text-3xl font-extrabold text-content-primary font-display tabular-nums">{data?.resolved_reports || 133}</div>
             </div>
 
             <div className="lucid-glass-panel p-4 text-center">
-              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">Resolution Rate</div>
-              <div className="text-2xl font-black text-content-primary font-display tabular-nums">{data?.resolution_rate_pct || 89}%</div>
+              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">{t("Resolution Rate")}</div>
+              <div className="text-3xl font-extrabold text-content-primary font-display tabular-nums">{data?.resolution_rate_pct || 89}%</div>
             </div>
 
             <div className="lucid-glass-panel p-4 text-center">
-              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">SLA Target</div>
-              <div className="text-2xl font-black text-content-primary font-display tabular-nums">{data?.sla_compliance_pct || 94}%</div>
+              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">{t("SLA Target")}</div>
+              <div className="text-3xl font-extrabold text-content-primary font-display tabular-nums">{data?.sla_compliance_pct || 94}%</div>
             </div>
 
             <div className="lucid-glass-panel p-4 text-center">
-              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">Avg Response</div>
-              <div className="text-2xl font-black text-content-primary font-display tabular-nums">{data?.avg_response_hours || 2.4}h</div>
+              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">{t("Avg Response")}</div>
+              <div className="text-3xl font-extrabold text-content-primary font-display tabular-nums">{data?.avg_response_hours || 2.4}h</div>
             </div>
 
             <div className="lucid-glass-panel p-4 text-center">
-              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">Avg Turnaround</div>
-              <div className="text-2xl font-black text-content-primary font-display tabular-nums">{data?.avg_resolution_days || 1.8}d</div>
+              <div className="text-content-muted text-[11px] font-bold uppercase tracking-wider mb-1">{t("Avg Turnaround")}</div>
+              <div className="text-3xl font-extrabold text-content-primary font-display tabular-nums">{data?.avg_resolution_days || 1.8}d</div>
             </div>
           </div>
 
           {/* Department Directory Cards */}
           <section className="space-y-4">
             <div className="border-b border-surface-border pb-3">
-              <h2 className="text-2xl font-black tracking-tight text-content-primary font-display">
-                Municipal Operations Directory
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-[-0.005em] text-content-primary font-display">
+                {t("Municipal Operations Directory")}
               </h2>
               <p className="text-xs sm:text-sm text-content-secondary mt-0.5">
-                Real-time dispatch status, SLA compliance curves, and equity index across agency departments.
+                {t("Real-time dispatch status, SLA compliance curves, and equity index across agency departments.")}
               </p>
             </div>
 
@@ -255,37 +258,37 @@ export default function TransparencyPage() {
                 {
                   code: 'DPW-HWY',
                   name: 'Public Works — Highway',
-                  focus: 'Asphalt fissure repair, potholes & bridges',
-                  sla: '24h Target',
+                  focus: t("Asphalt fissure repair, potholes & bridges"),
+                  sla: t("24h Target"),
                   slaMet: '97.4%',
-                  equity: '96.2 Index',
+                  equity: t("96.2 Index"),
                   activeCrews: 8,
                 },
                 {
                   code: 'DOT-ELEC',
                   name: 'Transportation & Signals',
-                  focus: 'Streetlights, pedestrian beacons & signals',
-                  sla: '36h Target',
+                  focus: t("Streetlights, pedestrian beacons & signals"),
+                  sla: t("36h Target"),
                   slaMet: '95.1%',
-                  equity: '94.8 Index',
+                  equity: t("94.8 Index"),
                   activeCrews: 5,
                 },
                 {
                   code: 'DPW-SANI',
                   name: 'Sanitation & Urban Care',
-                  focus: 'Trash bins, illegal dumping & street sweeps',
-                  sla: '16h Target',
+                  focus: t("Trash bins, illegal dumping & street sweeps"),
+                  sla: t("16h Target"),
                   slaMet: '98.5%',
-                  equity: '98.1 Index',
+                  equity: t("98.1 Index"),
                   activeCrews: 12,
                 },
                 {
                   code: 'WTR-SEW',
                   name: 'Water & Sewer Authority',
-                  focus: 'Main line leaks, storm drains & hydrants',
-                  sla: '12h Target',
+                  focus: t("Main line leaks, storm drains & hydrants"),
+                  sla: t("12h Target"),
                   slaMet: '99.0%',
-                  equity: '97.4 Index',
+                  equity: t("97.4 Index"),
                   activeCrews: 6,
                 },
               ].map((dept) => (
@@ -297,12 +300,12 @@ export default function TransparencyPage() {
                       </span>
                       <span className="lucid-chip lucid-chip-resolved text-[10px]">
                         <span className="beacon-dot" />
-                        <span>{dept.activeCrews} Active Crews</span>
+                        <span>{dept.activeCrews} {t("Active Crews")}</span>
                       </span>
                     </div>
 
-                    <h3 className="font-bold text-base text-content-primary leading-tight">
-                      {dept.name}
+                    <h3 className="font-bold text-lg text-content-primary leading-tight">
+                      {t(dept.name)}
                     </h3>
                     <p className="text-xs text-content-secondary leading-snug">
                       {dept.focus}
@@ -311,11 +314,11 @@ export default function TransparencyPage() {
 
                   <div className="pt-3 border-t border-black/[0.06] space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-content-muted font-semibold">SLA Target</span>
+                      <span className="text-content-muted font-semibold">{t("SLA Target")}</span>
                       <span className="font-bold text-content-primary">{dept.sla} ({dept.slaMet})</span>
                     </div>
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-content-muted font-semibold">Equity Score</span>
+                      <span className="text-content-muted font-semibold">{t("Equity Score")}</span>
                       <span className="font-bold text-[#775a00]">{dept.equity}</span>
                     </div>
                   </div>
@@ -333,6 +336,9 @@ export default function TransparencyPage() {
             slaData={SLA_DATA}
           />
 
+          {/* Maryland coverage directory */}
+          <JurisdictionDirectory />
+
           {/* ========================================================================= */}
           {/* REQUIREMENT 4: OPEN MUNICIPAL DATA EXPORT (CSV PRESERVED)                 */}
           {/* ========================================================================= */}
@@ -340,12 +346,12 @@ export default function TransparencyPage() {
             <div className="space-y-1 text-center sm:text-left">
               <div className="flex items-center gap-2 justify-center sm:justify-start">
                 <FileSpreadsheet className="w-5 h-5 text-md-red" />
-                <h3 className="text-xl font-black text-content-primary font-display">
-                  Open Municipal Data CSV Export
+                <h3 className="text-2xl font-bold text-content-primary font-display">
+                  {t("Open Municipal Data CSV Export")}
                 </h3>
               </div>
               <p className="text-xs text-content-secondary max-w-lg">
-                Download the complete raw dataset including geo-coordinates, AI confidence metrics, status timelines, and department work orders for public transparency.
+                {t("Download the complete raw dataset including geo-coordinates, AI confidence metrics, status timelines, and department work orders for public transparency.")}
               </p>
             </div>
 
@@ -354,7 +360,7 @@ export default function TransparencyPage() {
               className="min-h-[48px] px-7 py-3 rounded-2xl btn-md-red text-white text-xs font-bold flex items-center gap-2 shadow-md hover:scale-105 active:scale-95 transition-all flex-shrink-0"
             >
               <Download className="w-4 h-4 text-white" />
-              <span>Download Open Data CSV</span>
+              <span>{t("Download Open Data CSV")}</span>
             </button>
           </div>
 

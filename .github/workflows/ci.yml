@@ -26,11 +26,40 @@ jobs:
 
       - name: Run Black Formatter Check
         run: |
-          black --check backend/app/core backend/app/worker.py backend/app/api/public.py backend/reports_api.py
+          black --check backend/app/core backend/app/worker.py backend/app/api/public.py backend/app/api/reports_api.py
 
       - name: Run Flake8 Linter
         run: |
-          flake8 backend/app/core backend/app/worker.py backend/app/api/public.py backend/reports_api.py --max-line-length=120 --ignore=E203,W503
+          flake8 backend/app/core backend/app/worker.py backend/app/api/public.py backend/app/api/reports_api.py --max-line-length=120 --ignore=E203,W503
+
+  # ─── 1b. FRONTEND TYPE-CHECK & BUILD ────────────────────────────────────────
+  frontend:
+    name: Frontend Type-Check & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Type-Check
+        run: npm run typecheck
+
+      - name: Production Build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: npm run build
 
   # ─── 2. AUTOMATED TEST SUITE & COVERAGE ─────────────────────────────────────
   test:

@@ -3,8 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { Users, Plus, HardHat, AlertTriangle, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/api';
+import { useI18n } from '@/lib/i18n';
 
 export default function CrewsPage() {
+  const { t } = useI18n();
   const [crews, setCrews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -17,7 +19,7 @@ export default function CrewsPage() {
       setCrews(res.data || []);
     } catch (err) {
       console.error(err);
-      setError('Unable to fetch crews from the server.');
+      setError(t("Unable to fetch crews from the server."));
     } finally {
       setLoading(false);
     }
@@ -29,71 +31,71 @@ export default function CrewsPage() {
 
   return (
     <div className="space-y-6 py-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Crew & Resource Management</h1>
-          <p className="text-slate-400 text-sm mt-1">Manage field teams, equipment, and workloads</p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-content-primary leading-[1.02]">{t("Crew & Resource Management")}</h1>
+          <p className="text-content-secondary text-sm mt-1">{t("Manage field teams, equipment, and workloads")}</p>
         </div>
-        <button className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold transition-colors flex items-center gap-2 text-sm">
-          <Plus className="w-4 h-4" /> Add Crew
+        <button className="min-h-touch shrink-0 whitespace-nowrap px-4 py-2 bg-action-primary hover:bg-action-primary-hover text-white rounded-xl font-semibold transition-colors flex items-center gap-2 text-sm">
+          <Plus className="w-4 h-4" /> {t("Add Crew")}
         </button>
       </div>
 
       {/* Error state */}
       {error && (
-        <div className="flex items-center justify-between p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-sm">
+        <div className="flex items-center justify-between p-4 rounded-2xl bg-md-red-subtle border border-status-danger-border text-md-red text-sm">
           <div className="flex items-center gap-3">
             <AlertTriangle className="w-5 h-5 flex-shrink-0" />
             <span>{error}</span>
           </div>
           <button 
             onClick={fetchCrews} 
-            className="px-3 py-1.5 text-xs font-semibold bg-rose-500/20 hover:bg-rose-500/30 rounded-lg transition-colors"
+            className="px-3 py-1.5 text-xs font-semibold bg-md-red-subtle hover:bg-md-red-subtle rounded-lg transition-colors"
           >
-            Try Again
+            {t("Try Again")}
           </button>
         </div>
       )}
 
       {loading ? (
-        <div className="p-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-blue-500" /></div>
+        <div className="p-12 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-content-primary" /></div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {crews.map(crew => (
-            <div key={crew.id} className="glass-panel p-6 rounded-2xl border border-slate-800 space-y-4 relative overflow-hidden">
+            <div key={crew.id} className="glass-panel p-6 rounded-2xl border border-surface-border space-y-4 relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4">
-                <span className={`px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${crew.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-700/50 text-slate-400'}`}>
+                <span className={`px-2 py-1 text-[10px] font-bold rounded-full uppercase tracking-wider ${crew.status === 'ACTIVE' ? 'bg-neutral-black-06 text-content-primary' : 'bg-surface-card-muted text-content-secondary'}`}>
                   {crew.status}
                 </span>
               </div>
               
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <HardHat className="w-5 h-5 text-blue-400" />
-                  <h3 className="text-lg font-bold text-white">{crew.name}</h3>
+                  <HardHat className="w-5 h-5 text-content-primary" />
+                  <h3 className="text-xl font-bold text-content-primary">{crew.name}</h3>
                 </div>
-                <div className="text-xs font-mono text-slate-500">{crew.crew_code} • {crew.department_name}</div>
+                <div className="text-xs font-mono text-content-muted">{crew.crew_code} • {crew.department_name}</div>
               </div>
 
               <div className="space-y-3 pt-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-400">Supervisor</span>
-                  <span className="text-slate-200">{crew.supervisor_name || 'N/A'}</span>
+                  <span className="text-content-secondary">{t("Supervisor")}</span>
+                  <span className="text-content-primary">{crew.supervisor_name || 'N/A'}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-slate-400">Base</span>
-                  <span className="text-slate-200">{crew.home_base_address || 'Unassigned'}</span>
+                  <span className="text-content-secondary">{t("Base")}</span>
+                  <span className="text-content-primary">{crew.home_base_address || t("Unassigned")}</span>
                 </div>
                 <div className="flex justify-between items-center text-sm">
-                  <span className="text-slate-400">Members</span>
+                  <span className="text-content-secondary">{t("Members")}</span>
                   <div className="flex -space-x-2">
                     {Array.from({length: Math.min(crew.member_count || 0, 4)}).map((_, i) => (
-                      <div key={i} className="w-7 h-7 rounded-full bg-slate-700 border-2 border-slate-900 flex items-center justify-center text-[10px] font-bold text-white">
+                      <div key={i} className="w-7 h-7 rounded-full bg-surface-card-muted border-2 border-surface-border flex items-center justify-center text-[10px] font-bold text-content-primary">
                         U
                       </div>
                     ))}
                     {(crew.member_count || 0) > 4 && (
-                      <div className="w-7 h-7 rounded-full bg-slate-800 border-2 border-slate-900 flex items-center justify-center text-[10px] font-bold text-slate-400">
+                      <div className="w-7 h-7 rounded-full bg-surface-card-subtle border-2 border-surface-border flex items-center justify-center text-[10px] font-bold text-content-secondary">
                         +{(crew.member_count || 0) - 4}
                       </div>
                     )}
@@ -101,27 +103,27 @@ export default function CrewsPage() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-slate-800">
+              <div className="pt-4 border-t border-surface-border">
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-slate-400">Job Utilization</span>
-                  <span className="text-white font-medium">{crew.active_jobs} / {crew.max_concurrent_jobs}</span>
+                  <span className="text-content-secondary">{t("Job Utilization")}</span>
+                  <span className="text-content-primary font-medium">{crew.active_jobs} / {crew.max_concurrent_jobs}</span>
                 </div>
-                <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                <div className="w-full bg-surface-card-subtle rounded-full h-1.5 overflow-hidden">
                   <div 
-                    className={`h-full rounded-full ${crew.active_jobs >= crew.max_concurrent_jobs ? 'bg-rose-500' : 'bg-blue-500'}`}
+                    className={`h-full rounded-full ${crew.active_jobs >= crew.max_concurrent_jobs ? 'bg-md-red' : 'bg-md-gold'}`}
                     style={{ width: `${Math.min(100, ((crew.active_jobs || 0) / (crew.max_concurrent_jobs || 1)) * 100)}%` }}
                   />
                 </div>
               </div>
 
-              <button className="w-full py-2 bg-slate-800/50 hover:bg-slate-700 border border-slate-700 rounded-xl text-sm font-semibold text-white transition-colors mt-2">
-                View Details
+              <button className="w-full py-2 bg-surface-card-subtle hover:bg-surface-card-hover border border-surface-border-strong rounded-xl text-sm font-semibold text-content-primary transition-colors mt-2">
+                {t("View Details")}
               </button>
             </div>
           ))}
           {crews.length === 0 && (
-            <div className="col-span-full p-12 text-center text-slate-500 border border-dashed border-slate-700 rounded-2xl">
-              No crews defined. Create your first crew to start assigning work orders.
+            <div className="col-span-full p-12 text-center text-content-muted border border-dashed border-surface-border-strong rounded-2xl">
+              {t("No crews defined. Create your first crew to start assigning work orders.")}
             </div>
           )}
         </div>

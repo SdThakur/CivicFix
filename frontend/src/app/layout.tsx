@@ -1,5 +1,5 @@
-import type { Metadata } from 'next';
-import { Public_Sans } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Barlow_Condensed, Public_Sans } from 'next/font/google';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import GradientBackdrop from '@/components/glass/GradientBackdrop';
@@ -7,6 +7,7 @@ import GlassTabBar from '@/components/glass/GlassTabBar';
 import Footer from '@/components/Footer';
 import MainContentWrapper from '@/components/layout/MainContentWrapper';
 import { I18nProvider } from '@/lib/i18n';
+import SkipLink from '@/components/layout/SkipLink';
 import { ToastProvider } from '@/components/ui/Toast';
 import QueryProvider from '@/lib/providers/QueryProvider';
 import { SupabaseAuthProvider } from '@/lib/supabase/auth';
@@ -17,9 +18,24 @@ const publicSans = Public_Sans({
   variable: '--font-public-sans',
 });
 
+// Display face: Barlow Condensed, drawn from highway and road-sign lettering, the
+// world street-hazard reports live in. Headings only; body and UI stay in Public Sans.
+const barlow = Barlow_Condensed({
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+  variable: '--font-barlow',
+  weight: ['600', '700', '800'],
+});
+
 export const metadata: Metadata = {
   title: 'CivicFix — AI-Powered City Infrastructure Reporting & Operations',
-  description: 'Smart municipal infrastructure reporting, computer vision issue classification, duplicate detection, and dispatch management.',
+  description: 'Report potholes, dark streetlights and road hazards anywhere in Maryland. Computer vision triage, duplicate detection and crew dispatch, from Garrett to Worcester.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  openGraph: {
+    type: 'website',
+    siteName: 'CivicFix',
+    locale: 'en_US',
+  },
   icons: {
     icon: [
       { url: '/favicon.ico' },
@@ -31,25 +47,34 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffc72c' },
+    { media: '(prefers-color-scheme: dark)', color: '#08111b' },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-translucency="regular" className={publicSans.variable}>
+    <html lang="en" data-translucency="regular" className={`${publicSans.variable} ${barlow.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Apply the saved theme before first paint, so dark mode doesn't flash light on load. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var d=document.documentElement,t=localStorage.getItem('civicfix_theme'),r=localStorage.getItem('civicfix_translucency');if(t==='dark'){d.classList.add('dark');d.setAttribute('data-theme','dark')}if(r)d.setAttribute('data-translucency',r)}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="bg-surface-canvas text-content-primary min-h-screen flex flex-col antialiased relative selection:bg-md-gold-subtle selection:text-md-black font-sans">
-        {/* Skip to Main Content Link (WCAG B10 Ship Requirement) */}
-        <a 
-          href="#main-content" 
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#1b1c19] focus:text-white focus:rounded-xl focus:font-bold focus:shadow-xl focus:ring-2 focus:ring-[#ffc72c]"
-        >
-          Skip to main content
-        </a>
         <QueryProvider>
           <SupabaseAuthProvider>
             <I18nProvider>
               <ToastProvider>
+                <SkipLink />
                 {/* Soft Drifting Maryland Mesh Gradient Atmosphere */}
                 <GradientBackdrop />
 

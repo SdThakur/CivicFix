@@ -373,6 +373,42 @@ RAISE EXCEPTION 'Constraint Violation: An issue cannot transition to RESOLVED wi
 
 ---
 
+## 📁 Repository Layout
+
+```text
+CivicFix/
+├── frontend/                     Next.js 14 App Router (TypeScript, Tailwind)
+│   └── src/
+│       ├── app/
+│       │   ├── (auth)/           Sign in & registration
+│       │   ├── (citizen)/        Resident dashboard & hazard reporting
+│       │   ├── (municipal)/      Staff workspace (shared sidebar layout, role-gated)
+│       │   ├── map/, transparency/  Public pages
+│       ├── components/           ui/ primitives, glass/ chrome, map/, analytics/
+│       ├── config/navigation.ts  Role-based navigation (single source of truth)
+│       ├── lib/                  API client, Supabase, session, i18n, offline queue
+│       └── styles/tokens.css     Design tokens (see DESIGN.md)
+├── backend/                      FastAPI service
+│   ├── app/
+│   │   ├── api/                  Route modules (incl. reports_api.py async intake)
+│   │   ├── core/                 Config, auth, rate limits, queue, telemetry
+│   │   ├── services/ repositories/ models/ schemas/
+│   │   ├── ai/ geospatial/ providers/
+│   │   ├── worker.py             ARQ triage worker (python -m app.worker)
+│   │   └── workers/              Legacy Celery tasks
+│   ├── alembic/                  Database migrations
+│   ├── tests/                    unit / api / integration / load
+│   └── reports_api.py, redis_limits.py, worker.py   Compatibility aliases for old import paths
+├── supabase/                     SQL migrations, RLS tests, edge functions
+├── deploy/ monitoring/           AWS / GCP / Cloudflare configs, alerts & SLOs
+├── DESIGN.md                     Design system rules
+└── PRODUCT.md                    Product context
+```
+
+Run `make help` to list the common development commands.
+
+---
+
 ## 🚀 Quick Start
 
 ### Prerequisites

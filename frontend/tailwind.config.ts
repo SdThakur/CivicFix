@@ -25,6 +25,27 @@ const config: Config = {
           'red-glass': 'var(--md-red-glass)',
           black: 'var(--md-black)',
         },
+        // Chesapeake Bay accent: water, Bay artwork and charts only (DESIGN.md §1b)
+        bay: {
+          100: 'var(--bay-100)',
+          300: 'var(--bay-300)',
+          500: 'var(--bay-500)',
+          700: 'var(--bay-700)',
+          glass: 'var(--bay-glass)',
+        },
+        // Obsidian tints used for neutral fills (e.g. bg-neutral-black-06)
+        'neutral-black': {
+          '03': 'var(--neutral-black-03)',
+          '06': 'var(--neutral-black-06)',
+          '08': 'var(--neutral-black-08)',
+          '12': 'var(--neutral-black-12)',
+          '16': 'var(--neutral-black-16)',
+          '24': 'var(--neutral-black-24)',
+          '40': 'var(--neutral-black-40)',
+          '60': 'var(--neutral-black-60)',
+          '72': 'var(--neutral-black-72)',
+          '88': 'var(--neutral-black-88)',
+        },
         // Semantic Surface Mappings (~60% White dominant)
         surface: {
           canvas: 'var(--surface-canvas)',
@@ -132,6 +153,7 @@ const config: Config = {
           'sans-serif',
         ],
         display: [
+          'var(--font-display-face)',
           'Public Sans',
           '-apple-system',
           'BlinkMacSystemFont',
@@ -155,8 +177,19 @@ const config: Config = {
       },
       animation: {
         'mesh-drift': 'meshDrift var(--mesh-drift-duration) ease-in-out infinite alternate',
+        'susan-spin': 'spin 2.4s linear infinite',
+        'susan-bloom': 'susanBloom 700ms var(--ease-spring) both',
+        'susan-satellite': 'susanSatellite 600ms var(--ease-spring) both',
       },
       keyframes: {
+        susanBloom: {
+          '0%': { transform: 'scale(0.2) rotate(-90deg)', opacity: '0' },
+          '100%': { transform: 'scale(1) rotate(0deg)', opacity: '1' },
+        },
+        susanSatellite: {
+          '0%': { opacity: '0', scale: '0.2' },
+          '100%': { opacity: '1', scale: '1' },
+        },
         meshDrift: {
           '0%': { transform: 'translate(0px, 0px) scale(1)' },
           '50%': { transform: 'translate(-30px, 20px) scale(1.06)' },

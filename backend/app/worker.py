@@ -20,7 +20,7 @@ import uuid
 
 from app.core.queue import get_redis_settings
 from app.core.circuit_breaker import gemini_circuit_breaker, call_with_timeout
-from reports_api import (
+from app.api.reports_api import (
     _in_memory_reports,
     _in_memory_issues,
     haversine_distance_meters,

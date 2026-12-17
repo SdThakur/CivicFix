@@ -25,7 +25,7 @@ from app.core.exif import strip_exif_metadata
 from app.api.deps import get_read_db
 from app.models.issue import Issue, IssueStatus
 from app.models.report import Report
-from reports_api import _in_memory_issues, _in_memory_reports
+from app.api.reports_api import _in_memory_issues, _in_memory_reports
 
 logger = logging.getLogger("civicfix.public_api")
 

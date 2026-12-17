@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
 
 interface ToastItem {
   id: string;
@@ -18,6 +19,7 @@ const ToastContext = createContext<ToastContextType>({
 });
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const showToast = useCallback((message: string, type: 'success' | 'error' | 'info' = 'info') => {
@@ -58,7 +60,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => dismissToast(toast.id)}
               className="p-1 rounded-lg text-content-muted hover:text-content-primary hover:bg-neutral-black-06 transition-colors"
-              aria-label="Dismiss notification"
+              aria-label={t("Dismiss notification")}
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -23,6 +23,7 @@ import {
   ThumbsUp,
   WifiOff
 } from 'lucide-react';
+import { SusanBloom } from '@/components/maryland';
 import { useAuth } from '@/lib/supabase/auth';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { useNearbyIssues, useOptimisticUpvote } from '@/lib/supabase/queries';
@@ -35,6 +36,7 @@ import {
   getQueuedUploads,
   removeQueuedUpload
 } from '@/lib/offlineQueue';
+import { useI18n } from '@/lib/i18n';
 
 const CATEGORIES = [
   { id: 'Pothole & Road Damage', label: 'Pothole & Road', dept: 'DPW-HWY' },
@@ -48,6 +50,7 @@ const CATEGORIES = [
 ];
 
 export default function ReportWizardPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const { user, signInAnonymously } = useAuth();
   const supabase = getSupabaseBrowserClient();
@@ -89,7 +92,8 @@ export default function ReportWizardPage() {
 
   // Draft persistence state
   const [hasSavedDraft, setHasSavedDraft] = useState(false);
-  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  // `navigator` only exists in the browser; read the real value after mount.
+  const [isOffline, setIsOffline] = useState(false);
 
   // 100m Duplicate candidate detection via Supabase RPC
   const { data: nearbyCandidates, isLoading: candidatesLoading } = useNearbyIssues({
@@ -108,6 +112,7 @@ export default function ReportWizardPage() {
       flushOfflineUploads();
     };
     const handleOffline = () => setIsOffline(true);
+    setIsOffline(!navigator.onLine);
 
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -377,7 +382,7 @@ export default function ReportWizardPage() {
         });
         setSubmitting(false);
         setPipelineStatus('PENDING');
-        setErrorMessage('Device is offline. Report has been safely queued in IndexedDB and will transmit once reconnected.');
+        setErrorMessage(t("Device is offline. Report has been safely queued in IndexedDB and will transmit once reconnected."));
         return;
       }
 
@@ -429,7 +434,7 @@ export default function ReportWizardPage() {
 
     } catch (err: any) {
       console.error(err);
-      setErrorMessage(err.message || 'An error occurred during submission.');
+      setErrorMessage(err.message || t("An error occurred during submission."));
     } finally {
       setSubmitting(false);
     }
@@ -449,9 +454,9 @@ export default function ReportWizardPage() {
               <div className="flex items-center gap-2.5">
                 <RotateCcw className="w-5 h-5 flex-shrink-0 text-md-black" />
                 <div>
-                  <span className="font-bold text-xs block">Unsaved Draft Found</span>
+                  <span className="font-bold text-xs block">{t("Unsaved Draft Found")}</span>
                   <span className="text-[11px] opacity-80">
-                    You have an in-progress hazard report from earlier in IndexedDB.
+                    {t("You have an in-progress hazard report from earlier in IndexedDB.")}
                   </span>
                 </div>
               </div>
@@ -461,7 +466,7 @@ export default function ReportWizardPage() {
                   onClick={handleRestoreDraft}
                   className="px-3 py-1.5 rounded-xl bg-md-black text-white text-xs font-bold hover:bg-neutral-800 transition"
                 >
-                  Resume
+                  {t("Resume")}
                 </button>
                 <button
                   type="button"
@@ -487,13 +492,13 @@ export default function ReportWizardPage() {
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ffc72c]/20 text-[#6f5400] text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Instant VisionOS Capture</span>
+                <span>{t("Instant VisionOS Capture")}</span>
               </div>
-              <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.03em] text-content-primary font-display">
-                Report Infrastructure
+              <h1 className="text-3xl sm:text-4xl font-black tracking-[-0.005em] text-content-primary font-display">
+                {t("Report Infrastructure")}
               </h1>
               <p className="text-sm text-content-secondary max-w-md mx-auto leading-relaxed">
-                Snap or upload a photo of road hazards, broken signals, or street defects. EXIF GPS and computer vision handle the rest.
+                {t("Snap or upload a photo of road hazards, broken signals, or street defects. EXIF GPS and computer vision handle the rest.")}
               </p>
             </div>
 
@@ -501,7 +506,7 @@ export default function ReportWizardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto pt-2">
               <label className="flex items-center justify-center gap-3 px-6 py-4 rounded-2xl btn-md-red text-white font-bold text-sm shadow-md hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer">
                 <Camera className="w-5 h-5 text-white" />
-                <span>Snap Live Photo</span>
+                <span>{t("Snap Live Photo")}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -516,7 +521,7 @@ export default function ReportWizardPage() {
 
               <label className="flex items-center justify-center gap-3 px-6 py-4 rounded-2xl lucid-glass-panel border border-black/[0.08] font-bold text-sm text-content-primary hover:bg-white active:scale-[0.98] transition cursor-pointer">
                 <Upload className="w-5 h-5 text-[#b61825]" />
-                <span>Upload From Library</span>
+                <span>{t("Upload From Library")}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -545,11 +550,11 @@ export default function ReportWizardPage() {
               onClick={() => setScreen('upload')}
               className="text-xs font-bold text-content-secondary hover:text-content-primary flex items-center gap-1.5 transition"
             >
-              ← Back to Photo Capture
+              {t("← Back to Photo Capture")}
             </button>
             {isOffline && (
               <span className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-semibold">
-                <WifiOff className="w-3.5 h-3.5" /> Offline Mode (IndexedDB Queue)
+                <WifiOff className="w-3.5 h-3.5" /> {t("Offline Mode (IndexedDB Queue)")}
               </span>
             )}
           </div>
@@ -558,9 +563,9 @@ export default function ReportWizardPage() {
           <div className="p-6 sm:p-8 rounded-[2rem] lucid-glass-panel space-y-5">
             {previewUrl && (
               <div className="relative rounded-2xl overflow-hidden aspect-video bg-neutral-900 border border-black/10 shadow-inner">
-                <img src={previewUrl} alt="Report preview" className="w-full h-full object-cover" />
+                <img src={previewUrl} alt={t("Report preview")} className="w-full h-full object-cover" />
                 <div className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#ffc72c]" /> WebP Preprocessed (~1600px)
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#ffc72c]" /> {t("WebP Preprocessed (~1600px)")}
                 </div>
               </div>
             )}
@@ -570,7 +575,7 @@ export default function ReportWizardPage() {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-[#b61825]" />
-                  <span className="text-xs font-bold text-content-primary">Location Coordinates</span>
+                  <span className="text-xs font-bold text-content-primary">{t("Location Coordinates")}</span>
                 </div>
                 <button
                   type="button"
@@ -582,7 +587,7 @@ export default function ReportWizardPage() {
                   }`}
                 >
                   <EyeOff className="w-3.5 h-3.5" />
-                  {isApproximate ? 'Approximate (Active)' : 'Make Approximate'}
+                  {isApproximate ? t("Approximate (Active)") : t("Make Approximate")}
                 </button>
               </div>
 
@@ -591,7 +596,7 @@ export default function ReportWizardPage() {
               </p>
 
               <p className="text-[11px] text-content-tertiary">
-                Privacy notice: Location is only used to dispatch city repair teams and detect right-of-way duplicates. Approximate mode bounds coordinates to ~100 meters.
+                {t("Privacy notice: Location is only used to dispatch city repair teams and detect right-of-way duplicates. Approximate mode bounds coordinates to ~100 meters.")}
               </p>
             </div>
           </div>
@@ -601,16 +606,16 @@ export default function ReportWizardPage() {
             <div className="p-6 rounded-[2rem] lucid-glass-panel border-[#ffc72c]/50 bg-[#ffc72c]/10 shadow-sm space-y-3">
               <div className="flex items-center gap-2 text-[#775a00]">
                 <AlertTriangle className="w-4 h-4 text-[#b61825]" />
-                <span className="font-bold text-xs uppercase tracking-wider">Nearby Existing Issue Found</span>
+                <span className="font-bold text-xs uppercase tracking-wider">{t("Nearby Existing Issue Found")}</span>
               </div>
               <p className="text-xs text-[#1b1c19]/80">
-                A matching infrastructure report was detected within 100 meters. Upvote it to increase priority instead of creating a duplicate ticket!
+                {t("A matching infrastructure report was detected within 100 meters. Upvote it to increase priority instead of creating a duplicate ticket!")}
               </p>
               <div className="p-4 rounded-2xl bg-white/80 border border-[#ffc72c]/30 flex items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold block text-content-primary">{nearbyCandidates[0].title}</span>
                   <span className="text-[11px] text-content-secondary">
-                    {nearbyCandidates[0].distance_meters}m away · {nearbyCandidates[0].upvotes} citizen upvotes
+                    {nearbyCandidates[0].distance_meters}{t("m away ·")}{' '}{nearbyCandidates[0].upvotes} {t("citizen upvotes")}
                   </span>
                 </div>
                 <button
@@ -620,7 +625,7 @@ export default function ReportWizardPage() {
                   className="px-4 py-2 rounded-xl btn-md-gold text-md-black text-xs font-bold transition flex items-center gap-1.5 shadow"
                 >
                   <ThumbsUp className="w-3.5 h-3.5 text-md-black" />
-                  <span>Upvote Existing</span>
+                  <span>{t("Upvote Existing")}</span>
                 </button>
               </div>
             </div>
@@ -629,7 +634,7 @@ export default function ReportWizardPage() {
           {/* Category & Description Form */}
           <div className="p-6 sm:p-8 rounded-[2rem] lucid-glass-panel space-y-5">
             <div>
-              <label className="block text-xs font-bold text-content-primary mb-2">Category</label>
+              <label className="block text-xs font-bold text-content-primary mb-2">{t("Category")}</label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {CATEGORIES.map((cat) => (
                   <button
@@ -642,25 +647,25 @@ export default function ReportWizardPage() {
                         : 'bg-white/60 border-black/[0.06] text-content-secondary hover:text-content-primary hover:bg-white'
                     }`}
                   >
-                    {cat.label}
+                    {t(cat.label)}
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-content-primary mb-1">Additional Notes (Optional)</label>
+              <label className="block text-xs font-bold text-content-primary mb-1">{t("Additional Notes (Optional)")}</label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Describe landmark or specific location details..."
+                placeholder={t("Describe landmark or specific location details...")}
                 className="w-full px-4 py-3 rounded-2xl lucid-input text-xs text-content-primary resize-none h-24"
               />
             </div>
 
             {/* Error Message */}
             {errorMessage && (
-              <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-medium flex items-center gap-2">
+              <div className="p-3.5 rounded-xl bg-md-red-subtle border border-status-danger-border text-md-red text-xs font-medium flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
                 <span>{errorMessage}</span>
               </div>
@@ -671,51 +676,59 @@ export default function ReportWizardPage() {
               <div className="p-5 rounded-2xl lucid-glass-plate border border-black/[0.08] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-content-primary flex items-center gap-2">
-                    {pipelineStatus === 'PENDING' && <Loader2 className="w-4 h-4 animate-spin text-[#ffc72c]" />}
-                    {pipelineStatus === 'PROCESSING' && <RefreshCw className="w-4 h-4 animate-spin text-[#ffc72c]" />}
-                    {pipelineStatus === 'DONE' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
-                    {pipelineStatus === 'FAILED' && <AlertCircle className="w-4 h-4 text-red-600" />}
-                    Pipeline Status: <span className="font-extrabold">{pipelineStatus}</span>
+                    {pipelineStatus === 'PENDING' && <Loader2 className="w-4 h-4 animate-spin text-content-primary" />}
+                    {pipelineStatus === 'PROCESSING' && <RefreshCw className="w-4 h-4 animate-spin text-content-primary" />}
+                    {pipelineStatus === 'DONE' && <CheckCircle2 className="w-4 h-4 text-content-primary" />}
+                    {pipelineStatus === 'FAILED' && <AlertCircle className="w-4 h-4 text-md-red" />}
+                    {t("Pipeline Status:")}{' '}<span className="font-extrabold">{pipelineStatus}</span>
                   </span>
                   {aiConfidence && (
-                    <span className="text-xs font-bold text-emerald-600">
-                      AI Confidence: {aiConfidence}%
+                    <span className="text-xs font-bold text-content-primary">
+                      {t("AI Confidence:")}{' '}{aiConfidence}%
                     </span>
                   )}
                 </div>
 
                 {pipelineStatus === 'PROCESSING' && (
                   <p className="text-xs text-content-secondary animate-pulse">
-                    Gemini Vision is classifying the image and running 100m spatial deduplication...
+                    {t("Gemini Vision is classifying the image and running 100m spatial deduplication...")}
                   </p>
+                )}
+
+                {pipelineStatus === 'DONE' && (
+                  <div className="flex flex-col items-center text-center gap-1 pt-1" role="status">
+                    <SusanBloom size={72} />
+                    <p className="text-sm font-extrabold text-content-primary">{t("Thanks, neighbor — your report is in.")}</p>
+                    <p className="text-xs text-content-secondary">{t("A Maryland crew will see it in the dispatch queue.")}</p>
+                  </div>
                 )}
 
                 {pipelineStatus === 'DONE' && (
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-xs font-medium text-content-secondary">
-                      Triage complete: {aiResultCategory || category}
+                      {t("Triage complete:")}{' '}{aiResultCategory || category}
                     </span>
                     <button
                       type="button"
                       onClick={() => router.push('/dashboard')}
                       className="px-3.5 py-1.5 rounded-xl btn-md-gold text-md-black text-xs font-bold transition shadow"
                     >
-                      View on Dashboard →
+                      {t("View on Dashboard →")}
                     </button>
                   </div>
                 )}
 
                 {pipelineStatus === 'FAILED' && (
                   <div className="flex items-center justify-between pt-1">
-                    <span className="text-xs text-red-600 font-medium">
-                      Analysis encountered an issue.
+                    <span className="text-xs text-md-red font-medium">
+                      {t("Analysis encountered an issue.")}
                     </span>
                     <button
                       type="button"
                       onClick={handleSubmitReport}
                       className="px-3.5 py-1.5 rounded-xl btn-md-red text-white text-xs font-bold transition shadow"
                     >
-                      Retry Submission
+                      {t("Retry Submission")}
                     </button>
                   </div>
                 )}
@@ -733,11 +746,11 @@ export default function ReportWizardPage() {
                 {submitting ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Transmitting to Supabase Pipeline...</span>
+                    <span>{t("Transmitting to Supabase Pipeline...")}</span>
                   </>
                 ) : (
                   <>
-                    <span>Submit Infrastructure Report</span>
+                    <span>{t("Submit Infrastructure Report")}</span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
